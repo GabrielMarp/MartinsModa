@@ -3,7 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Carregando catálogo...</title>
+  <title>Martins Moda Casual — Catálogo</title>
+  <meta name="description" content="Essenciais masculinos • Catálogo interativo com pedido direto no WhatsApp." />
+  <meta property="og:title" content="Martins Moda Casual" />
+  <meta property="og:description" content="Confira nosso catálogo com estoque atualizado e faça seu pedido pelo WhatsApp." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://martinsmoda.vercel.app/logo.webp" />
+  <link rel="icon" type="image/webp" href="logo.webp" />
+
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -23,7 +30,7 @@
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-zinc-200">
     <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <div id="brand-logo" class="w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-sm tracking-tight shrink-0 text-white shadow-sm">
+        <div id="brand-logo" class="w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-sm tracking-tight shrink-0 text-white shadow-sm overflow-hidden">
           MM
         </div>
         <div class="min-w-0">
@@ -331,6 +338,7 @@
       nome: "Martins Moda Casual",
       subtitulo: "Essenciais masculinos • Envio rápido",
       siglaLogo: "MM",
+      logoUrl: "logo.webp", // Deixe vazio ("") para usar as iniciais acima
       corPrimaria: "#18181b", // zinc-900
       whatsapp: "5592999999999", // DDI + DDD + Número (somente dígitos)
       pinAdmin: "1234",
@@ -449,11 +457,26 @@
       window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
     }
 
+    function renderBrandLogoFallback(logoEl) {
+      logoEl.innerHTML = "";
+      logoEl.textContent = CONFIG_LOJA.siglaLogo;
+      logoEl.style.backgroundColor = CONFIG_LOJA.corPrimaria;
+      logoEl.classList.add("shadow-sm", "text-white");
+    }
+
     // INICIALIZAÇÃO
     function init() {
       document.title = CONFIG_LOJA.nome;
-      document.getElementById("brand-logo").textContent = CONFIG_LOJA.siglaLogo;
-      document.getElementById("brand-logo").style.backgroundColor = CONFIG_LOJA.corPrimaria;
+
+      const logoEl = document.getElementById("brand-logo");
+      if (CONFIG_LOJA.logoUrl) {
+        logoEl.style.backgroundColor = "transparent";
+        logoEl.classList.remove("shadow-sm", "text-white");
+        logoEl.innerHTML = `<img src="${CONFIG_LOJA.logoUrl}" alt="${CONFIG_LOJA.nome}" class="w-full h-full object-contain" onerror="renderBrandLogoFallback(this.parentElement)" />`;
+      } else {
+        renderBrandLogoFallback(logoEl);
+      }
+
       document.getElementById("brand-name").textContent = CONFIG_LOJA.nome;
       document.getElementById("brand-subtitle").textContent = CONFIG_LOJA.subtitulo;
       document.getElementById("footer-brand").textContent = CONFIG_LOJA.nome;
