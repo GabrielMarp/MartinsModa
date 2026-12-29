@@ -10,6 +10,7 @@ const CONFIG_LOJA = {
   whatsapp: "5592999999999", // DDI + DDD + Número (somente dígitos)
   pinAdmin: "1234",
   tamanhosDisponiveis: ["P", "M", "G", "GG"],
+  categorias: ["Tradicional", "Oversized", "Polo", "Calça"],
   storageKey: "martins_demo_v2"
 };
 
@@ -105,8 +106,43 @@ const SEED_PRODUCTS = [
 
 const SEED_SUPPLIERS = ["Fornecedor Alpha", "Fornecedor Beta"];
 
-// Mínimo geral somando todas as peças da loja (0 = não monitorar)
 const SEED_LIMITES = { P: 10, M: 12, G: 12, GG: 10 };
+
+const SEED_GUIAS = [
+  {
+    id: "g1",
+    fornecedor: "Fornecedor Alpha",
+    categoria: "Tradicional",
+    medidas: {
+      P: { a: "43", b: "70", c: "49" },
+      M: { a: "45", b: "72", c: "52" },
+      G: { a: "47", b: "75", c: "55" },
+      GG: { a: "50", b: "77", c: "58" }
+    }
+  },
+  {
+    id: "g2",
+    fornecedor: "Fornecedor Alpha",
+    categoria: "Oversized",
+    medidas: {
+      P: { a: "52", b: "74", c: "55" },
+      M: { a: "54", b: "76", c: "58" },
+      G: { a: "56", b: "79", c: "61" },
+      GG: { a: "59", b: "81", c: "64" }
+    }
+  },
+  {
+    id: "g3",
+    fornecedor: "Fornecedor Beta",
+    categoria: "Polo",
+    medidas: {
+      P: { a: "44", b: "70", c: "50" },
+      M: { a: "46", b: "72", c: "53" },
+      G: { a: "48", b: "74", c: "56" },
+      GG: { a: "51", b: "76", c: "59" }
+    }
+  }
+];
 
 function getSeedMovements() {
   const now = Date.now();
@@ -118,7 +154,7 @@ function getSeedMovements() {
       produtoNome: "Camiseta Básica Algodão Pima Preta",
       tamanho: "M",
       quantidade: 2,
-      valorUnitario: 89.90,
+      valorUnitario: 84.90,
       custoUnitario: 42.00,
       pagamento: "Pix",
       cliente: "Lucas Andrade",
@@ -142,7 +178,7 @@ function getSeedMovements() {
       produtoNome: "Calça Sarja Chino Preta",
       tamanho: "G",
       quantidade: 1,
-      valorUnitario: 179.90,
+      valorUnitario: 169.90,
       custoUnitario: 88.00,
       pagamento: "Pix",
       cliente: "",
@@ -159,6 +195,7 @@ function loadState() {
       const parsed = JSON.parse(saved);
       if (!parsed.movimentacoes) parsed.movimentacoes = getSeedMovements();
       if (!parsed.limites) parsed.limites = { ...SEED_LIMITES };
+      if (!parsed.guias) parsed.guias = JSON.parse(JSON.stringify(SEED_GUIAS));
       return parsed;
     } catch (e) {}
   }
@@ -166,12 +203,34 @@ function loadState() {
     products: JSON.parse(JSON.stringify(SEED_PRODUCTS)),
     suppliers: [...SEED_SUPPLIERS],
     movimentacoes: getSeedMovements(),
-    limites: { ...SEED_LIMITES }
+    limites: { ...SEED_LIMITES },
+    guias: JSON.parse(JSON.stringify(SEED_GUIAS))
   };
 }
 
 function saveState(data) {
   localStorage.setItem(CONFIG_LOJA.storageKey, JSON.stringify(data));
+}
+
+function getPixPrice(product) {
+  const pix = parseFloat(product?.precoPix);
+  const card = parseFloat(product?.preco) || 0;
+  return (pix > 0 && pix < card) ? pix : card;
+}
+
+function hasPixDiscount(product) {
+  return getPixPrice(product) < (parseFloat(product?.preco) || 0);
+}
+
+function getSizeGuideForProduct(state, product) {
+  const guias = state.guias || [];
+  if (product) {
+    const exact = guias.find(g => g.fornecedor === product.fornecedor && g.categoria === product.categoria);
+    if (exact) return exact;
+    const byCat = guias.find(g => g.categoria === product.categoria);
+    if (byCat) return byCat;
+  }
+  return guias[0] || SEED_GUIAS[0];
 }
 
 function formatBRL(val) {
