@@ -157,11 +157,9 @@
       <!-- ABA 2: ENTRADA IA + MANUAL -->
       <section id="panel-ia" class="hidden space-y-4 fade-in">
         <div class="bg-white p-5 rounded-2xl border border-zinc-200 space-y-4">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <h2 class="font-bold text-base flex items-center gap-1.5">✨ Entrada Mágica (Print ou Mensagem)</h2>
-              <p class="text-xs text-zinc-500 mt-0.5 leading-relaxed">Cole a mensagem enviada ao fornecedor ou envie o print da lista. A IA separa peças, modelagens e quantidades automaticamente.</p>
-            </div>
+          <div>
+            <h2 class="font-bold text-base flex items-center gap-1.5">✨ Entrada Mágica (Print ou Mensagem)</h2>
+            <p class="text-xs text-zinc-500 mt-0.5 leading-relaxed">Cole a mensagem enviada ao fornecedor ou envie o print da lista. A IA separa peças, modelagens e quantidades automaticamente.</p>
           </div>
 
           <!-- Input IA -->
@@ -232,7 +230,6 @@
               </div>
             </div>
 
-            <!-- Lista de itens lidos -->
             <div id="ia-items-list" class="space-y-2.5"></div>
 
             <button type="button" onclick="confirmIaImport()"
@@ -255,26 +252,25 @@
               <input id="np-name" required type="text" placeholder="Ex: Camiseta Oversized Preta" class="mt-1 w-full px-3 py-2.5 border border-zinc-200 rounded-xl text-sm" />
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-3 gap-2.5">
               <div>
-                <label class="text-xs font-semibold text-zinc-700">Preço Venda (R$) *</label>
-                <input id="np-price" required type="number" step="0.01" min="0" placeholder="89.90" class="mt-1 w-full px-3 py-2.5 border border-zinc-200 rounded-xl text-sm" />
+                <label class="text-xs font-semibold text-zinc-700">Cartão (R$) *</label>
+                <input id="np-price" required type="number" step="0.01" min="0" placeholder="99.90" class="mt-1 w-full px-2.5 py-2.5 border border-zinc-200 rounded-xl text-sm" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-zinc-700">Pix (R$)</label>
+                <input id="np-price-pix" type="number" step="0.01" min="0" placeholder="89.90" class="mt-1 w-full px-2.5 py-2.5 border border-zinc-200 rounded-xl text-sm" />
               </div>
               <div>
                 <label class="text-xs font-semibold text-zinc-700">Custo (R$)</label>
-                <input id="np-cost" type="number" step="0.01" min="0" placeholder="42.00" class="mt-1 w-full px-3 py-2.5 border border-zinc-200 rounded-xl text-sm" />
+                <input id="np-cost" type="number" step="0.01" min="0" placeholder="42.00" class="mt-1 w-full px-2.5 py-2.5 border border-zinc-200 rounded-xl text-sm" />
               </div>
             </div>
 
             <div class="grid sm:grid-cols-2 gap-3">
               <div>
                 <label class="text-xs font-semibold text-zinc-700">Modelagem / Categoria *</label>
-                <select id="np-category" class="mt-1 w-full px-3 py-2.5 border border-zinc-200 rounded-xl text-sm bg-white">
-                  <option value="Tradicional">Tradicional</option>
-                  <option value="Oversized">Oversized</option>
-                  <option value="Polo">Polo</option>
-                  <option value="Calça">Calça</option>
-                </select>
+                <select id="np-category" class="mt-1 w-full px-3 py-2.5 border border-zinc-200 rounded-xl text-sm bg-white"></select>
               </div>
               <div>
                 <label class="text-xs font-semibold text-zinc-700">Fornecedor</label>
@@ -315,7 +311,62 @@
         </div>
       </section>
 
-      <!-- ABA 3: RESUMO FINANCEIRO -->
+      <!-- ABA 3: GUIA DE MEDIDAS -->
+      <section id="panel-guides" class="hidden space-y-5 fade-in">
+        <div class="bg-white p-5 rounded-2xl border border-zinc-200 space-y-4">
+          <div>
+            <h2 class="font-bold text-base">📏 Guia de Medidas (cm)</h2>
+            <p class="text-xs text-zinc-500 mt-0.5 leading-relaxed">Cadastre por <strong>Fornecedor + Modelagem</strong>. O catálogo vincula automaticamente às peças e <strong>não mostra</strong> o fornecedor ao cliente.</p>
+          </div>
+
+          <form onsubmit="saveSizeGuide(event)" class="space-y-4">
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs font-semibold text-zinc-700">1. Escolha o Fornecedor</label>
+                <div class="mt-1 flex gap-1.5">
+                  <select id="gm-supplier" onchange="loadExistingGuideIntoForm()" class="flex-1 px-3 py-2.5 border border-zinc-200 rounded-xl text-sm bg-white"></select>
+                  <button type="button" onclick="addNewSupplier('gm-supplier')" class="px-3.5 bg-zinc-900 text-white rounded-xl text-sm font-bold">+</button>
+                </div>
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-zinc-700">2. Escolha a Modelagem</label>
+                <select id="gm-category" onchange="loadExistingGuideIntoForm()" class="mt-1 w-full px-3 py-2.5 border border-zinc-200 rounded-xl text-sm bg-white"></select>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-semibold text-zinc-700">3. Medidas em centímetros</label>
+                <span class="text-[11px] text-zinc-400">Deixe vazio o que não usar</span>
+              </div>
+              <div class="overflow-hidden rounded-2xl border border-zinc-200">
+                <table class="w-full text-xs">
+                  <thead class="bg-zinc-100 text-zinc-700 font-semibold">
+                    <tr>
+                      <th class="px-2.5 py-2 text-left">Tam.</th>
+                      <th class="px-2 py-2 text-center">A (Ombro)</th>
+                      <th class="px-2 py-2 text-center">B (Altura)</th>
+                      <th class="px-2 py-2 text-center">C (Cintura)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="gm-inputs" class="divide-y divide-zinc-100"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-3.5 bg-zinc-900 hover:bg-zinc-800 text-white font-bold text-sm rounded-2xl transition shadow-sm">
+              💾 Salvar Guia de Medidas
+            </button>
+          </form>
+        </div>
+
+        <div class="space-y-2.5">
+          <h3 class="font-bold text-sm px-1 text-zinc-800">Guias Cadastrados</h3>
+          <div id="guides-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ABA 4: RESUMO FINANCEIRO -->
       <section id="panel-summary" class="hidden space-y-5 fade-in">
         <div class="grid grid-cols-2 gap-3">
           <div class="bg-white p-4 rounded-2xl border border-zinc-200 space-y-1">
@@ -330,20 +381,18 @@
           </div>
         </div>
 
-        <!-- Formas de pagamento -->
         <div class="bg-white p-4 rounded-2xl border border-zinc-200 space-y-2.5">
           <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-500">Por forma de pagamento</h3>
           <div id="sum-payments" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
         </div>
 
-        <!-- Histórico -->
         <div class="space-y-2.5">
           <h2 class="font-bold text-base px-1">Últimas Movimentações</h2>
           <div id="movements-list" class="space-y-2"></div>
         </div>
       </section>
 
-      <!-- ABA 4: ALERTAS DE ESTOQUE MÍNIMO -->
+      <!-- ABA 5: ALERTAS DE ESTOQUE MÍNIMO -->
       <section id="panel-alerts" class="hidden space-y-4 fade-in">
         <div class="px-1">
           <h2 class="font-bold text-lg">🔔 Estoque Mínimo por Tamanho</h2>
@@ -354,9 +403,9 @@
       </section>
     </main>
 
-    <!-- BARRA DE NAVEGAÇÃO INFERIOR FIXA -->
+    <!-- BARRA DE NAVEGAÇÃO INFERIOR FIXA (5 ABAS) -->
     <nav class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-zinc-200">
-      <div class="max-w-3xl mx-auto grid grid-cols-4 h-16">
+      <div class="max-w-3xl mx-auto grid grid-cols-5 h-16">
         <button onclick="switchTab('stock')" id="nav-stock" class="flex flex-col items-center justify-center gap-0.5 text-zinc-900 font-bold">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M20.38 3.46L16 2a4 4 0 01-8 0L3.62 3.46a2 2 0 00-1.34 2.23l.58 3.47a1 1 0 00.99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 002-2V10h2.15a1 1 0 00.99-.84l.58-3.47a2 2 0 00-1.34-2.23z"/></svg>
           <span class="text-[10px]">Estoque</span>
@@ -364,6 +413,10 @@
         <button onclick="switchTab('ia')" id="nav-ia" class="flex flex-col items-center justify-center gap-0.5 text-zinc-400 font-medium">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 3l1.912 5.813a2 2 0 001.275 1.275L21 12l-5.813 1.912a2 2 0 00-1.275 1.275L12 21l-1.912-5.813a2 2 0 00-1.275-1.275L3 12l5.813-1.912a2 2 0 001.275-1.275L12 3z"/></svg>
           <span class="text-[10px]">Entrada IA</span>
+        </button>
+        <button onclick="switchTab('guides')" id="nav-guides" class="flex flex-col items-center justify-center gap-0.5 text-zinc-400 font-medium">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 6H3M21 12H3M21 18H3M7 6v3M12 6v2M17 6v3"/></svg>
+          <span class="text-[10px]">Medidas</span>
         </button>
         <button onclick="switchTab('summary')" id="nav-summary" class="flex flex-col items-center justify-center gap-0.5 text-zinc-400 font-medium">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
@@ -396,7 +449,6 @@
         </button>
       </div>
 
-      <!-- Tipo -->
       <div class="grid grid-cols-2 gap-1.5 bg-zinc-100 p-1 rounded-2xl">
         <button onclick="setMovType('venda')" id="mm-type-venda" class="py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-xs transition">
           Registrar Venda (−)
@@ -422,7 +474,6 @@
         </div>
       </div>
 
-      <!-- Campos exclusivos de venda -->
       <div id="mm-sale-fields" class="space-y-3">
         <div>
           <label class="text-xs font-semibold text-zinc-700 block mb-1.5">Forma de pagamento</label>
@@ -440,6 +491,76 @@
     </div>
   </div>
 
+  <!-- MODAL: EDITAR PEÇA / PREÇOS -->
+  <div id="edit-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4" onclick="if(event.target.id==='edit-modal') closeEditModal()">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto slide-up">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">Editar Peça / Preços</h3>
+        <button onclick="closeEditModal()" class="p-1.5 rounded-xl hover:bg-zinc-100 text-zinc-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form onsubmit="saveEditedProduct(event)" class="space-y-3.5">
+        <div class="flex items-center gap-3">
+          <img id="ep-img-preview" src="" class="w-16 h-20 rounded-xl object-cover bg-zinc-100 border border-zinc-200 shrink-0" />
+          <div class="flex-1 space-y-1.5">
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold text-zinc-800 cursor-pointer">
+              📷 Trocar foto
+              <input id="ep-img-file" type="file" accept="image/*" class="hidden" onchange="previewEditImage(event)" />
+            </label>
+            <input id="ep-img-url" type="url" placeholder="Ou cole URL da foto..." class="w-full px-2.5 py-1.5 border border-zinc-200 rounded-xl text-xs" />
+          </div>
+        </div>
+
+        <label class="flex items-center justify-between p-3 bg-zinc-50 rounded-xl border border-zinc-200 cursor-pointer">
+          <span class="text-xs font-semibold text-zinc-800">Mostrar no catálogo dos clientes</span>
+          <input id="ep-visible" type="checkbox" class="w-4 h-4 accent-zinc-900" />
+        </label>
+
+        <div>
+          <label class="text-xs font-semibold text-zinc-700">Nome da peça *</label>
+          <input id="ep-name" required type="text" class="mt-1 w-full px-3 py-2 border border-zinc-200 rounded-xl text-sm" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-xs font-semibold text-zinc-700">Modelagem</label>
+            <select id="ep-category" class="mt-1 w-full px-2.5 py-2 border border-zinc-200 rounded-xl text-sm bg-white"></select>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-zinc-700">Fornecedor</label>
+            <select id="ep-supplier" class="mt-1 w-full px-2.5 py-2 border border-zinc-200 rounded-xl text-sm bg-white"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="text-xs font-semibold text-zinc-700">Custo (R$)</label>
+            <input id="ep-cost" type="number" step="0.01" min="0" class="mt-1 w-full px-2.5 py-2 border border-zinc-200 rounded-xl text-sm font-bold" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-zinc-700">Cartão (R$) *</label>
+            <input id="ep-price" required type="number" step="0.01" min="0" class="mt-1 w-full px-2.5 py-2 border border-zinc-200 rounded-xl text-sm font-bold" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-emerald-700">Pix (R$)</label>
+            <input id="ep-price-pix" type="number" step="0.01" min="0" class="mt-1 w-full px-2.5 py-2 border border-emerald-300 bg-emerald-50/40 rounded-xl text-sm font-bold" />
+          </div>
+        </div>
+
+        <div>
+          <label class="text-xs font-semibold text-zinc-700">Descrição</label>
+          <textarea id="ep-desc" rows="2" class="mt-1 w-full px-3 py-2 border border-zinc-200 rounded-xl text-sm"></textarea>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 bg-zinc-900 hover:bg-zinc-800 text-white font-bold text-sm rounded-2xl transition shadow-sm">
+          Salvar Alterações
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- TOAST -->
   <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-zinc-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg"></div>
 
@@ -450,7 +571,6 @@
     let pinBuffer = "";
     let adminSizes = new Set();
 
-    // Estado do modal de movimentação
     let movProduct = null;
     let movSize = null;
     let movType = "venda";
@@ -458,7 +578,8 @@
     let movPayment = "Pix";
     const PAYMENT_METHODS = ["Pix", "Cartão", "Dinheiro", "Promo"];
 
-    // Estado da Entrada IA
+    let editingProductId = null;
+    let editImageDataUrl = null;
     let iaParsedItems = [];
 
     function init() {
@@ -468,12 +589,23 @@
       document.getElementById("login-brand").textContent = CONFIG_LOJA.nome;
       document.getElementById("header-brand").textContent = CONFIG_LOJA.nome;
 
+      renderCategorySelects();
+      renderGuideInputRows();
+
       if (sessionStorage.getItem(SESSION_KEY) === "ok") {
         showPanel();
       }
     }
 
-    // PIN COM TECLADO FÍSICO
+    function renderCategorySelects() {
+      const html = CONFIG_LOJA.categorias.map(c => `<option value="${c}">${c}</option>`).join("");
+      ["np-category", "ep-category", "gm-category"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = html;
+      });
+    }
+
+    // PIN
     document.addEventListener("keydown", (e) => {
       if (document.getElementById("login-screen").classList.contains("hidden")) return;
       if (e.key >= "0" && e.key <= "9") pressPin(e.key);
@@ -482,8 +614,7 @@
     });
 
     function updatePinDots() {
-      const dots = document.querySelectorAll("#pin-dots span");
-      dots.forEach((d, i) => {
+      document.querySelectorAll("#pin-dots span").forEach((d, i) => {
         d.className = i < pinBuffer.length
           ? "w-3.5 h-3.5 rounded-full bg-zinc-900 border-2 border-zinc-900 scale-110 transition-all"
           : "w-3.5 h-3.5 rounded-full border-2 border-zinc-300 transition-all";
@@ -495,7 +626,6 @@
       pinBuffer += digit;
       document.getElementById("pin-error").classList.add("opacity-0");
       updatePinDots();
-
       if (pinBuffer.length === 4) {
         setTimeout(() => {
           if (pinBuffer === CONFIG_LOJA.pinAdmin) {
@@ -517,16 +647,8 @@
       }
     }
 
-    function backspacePin() {
-      pinBuffer = pinBuffer.slice(0, -1);
-      updatePinDots();
-    }
-
-    function clearPin() {
-      pinBuffer = "";
-      document.getElementById("pin-error").classList.add("opacity-0");
-      updatePinDots();
-    }
+    function backspacePin() { pinBuffer = pinBuffer.slice(0, -1); updatePinDots(); }
+    function clearPin() { pinBuffer = ""; document.getElementById("pin-error").classList.add("opacity-0"); updatePinDots(); }
 
     function showPanel() {
       document.getElementById("login-screen").classList.add("hidden");
@@ -536,6 +658,8 @@
       renderAdminStock();
       renderSummary();
       renderAlerts();
+      renderGuidesList();
+      loadExistingGuideIntoForm();
     }
 
     function logout() {
@@ -546,7 +670,7 @@
     }
 
     function switchTab(tab) {
-      ["stock", "ia", "summary", "alerts"].forEach(t => {
+      ["stock", "ia", "guides", "summary", "alerts"].forEach(t => {
         document.getElementById(`panel-${t}`).classList.toggle("hidden", t !== tab);
         const btn = document.getElementById(`nav-${t}`);
         btn.className = `relative flex flex-col items-center justify-center gap-0.5 transition ${
@@ -556,16 +680,174 @@
       if (tab === "summary") renderSummary();
       if (tab === "stock") renderAdminStock();
       if (tab === "alerts") renderAlerts();
+      if (tab === "guides") { renderGuidesList(); loadExistingGuideIntoForm(); }
     }
 
-    // ALERTAS DE ESTOQUE MÍNIMO
+    // GUIA DE MEDIDAS (ADMIN)
+    function renderGuideInputRows() {
+      const tbody = document.getElementById("gm-inputs");
+      tbody.innerHTML = CONFIG_LOJA.tamanhosDisponiveis.map(sz => `
+        <tr>
+          <td class="px-2.5 py-2 font-bold text-zinc-800">${sz}</td>
+          <td class="px-1.5 py-1.5"><input id="gm-${sz}-a" type="number" step="0.5" placeholder="—" class="w-full py-1.5 px-1 text-center border border-zinc-200 rounded-lg font-semibold bg-zinc-50" /></td>
+          <td class="px-1.5 py-1.5"><input id="gm-${sz}-b" type="number" step="0.5" placeholder="—" class="w-full py-1.5 px-1 text-center border border-zinc-200 rounded-lg font-semibold bg-zinc-50" /></td>
+          <td class="px-1.5 py-1.5"><input id="gm-${sz}-c" type="number" step="0.5" placeholder="—" class="w-full py-1.5 px-1 text-center border border-zinc-200 rounded-lg font-semibold bg-zinc-50" /></td>
+        </tr>
+      `).join("");
+    }
+
+    function loadExistingGuideIntoForm() {
+      const forn = document.getElementById("gm-supplier").value;
+      const cat = document.getElementById("gm-category").value;
+      const existing = (state.guias || []).find(g => g.fornecedor === forn && g.categoria === cat);
+      CONFIG_LOJA.tamanhosDisponiveis.forEach(sz => {
+        const row = existing?.medidas?.[sz] || {};
+        document.getElementById(`gm-${sz}-a`).value = row.a || "";
+        document.getElementById(`gm-${sz}-b`).value = row.b || "";
+        document.getElementById(`gm-${sz}-c`).value = row.c || "";
+      });
+    }
+
+    function saveSizeGuide(e) {
+      e.preventDefault();
+      const fornecedor = document.getElementById("gm-supplier").value;
+      const categoria = document.getElementById("gm-category").value;
+      const medidas = {};
+      CONFIG_LOJA.tamanhosDisponiveis.forEach(sz => {
+        medidas[sz] = {
+          a: document.getElementById(`gm-${sz}-a`).value.trim(),
+          b: document.getElementById(`gm-${sz}-b`).value.trim(),
+          c: document.getElementById(`gm-${sz}-c`).value.trim()
+        };
+      });
+
+      if (!state.guias) state.guias = [];
+      const idx = state.guias.findIndex(g => g.fornecedor === fornecedor && g.categoria === categoria);
+      if (idx >= 0) {
+        state.guias[idx].medidas = medidas;
+      } else {
+        state.guias.unshift({ id: "g" + Date.now(), fornecedor, categoria, medidas });
+      }
+      saveState(state);
+      renderGuidesList();
+      showToast("Guia de medidas salvo!");
+    }
+
+    function renderGuidesList() {
+      const el = document.getElementById("guides-list");
+      const guias = state.guias || [];
+      if (guias.length === 0) {
+        el.innerHTML = `<p class="text-center text-xs text-zinc-400 py-8">Nenhum guia cadastrado.</p>`;
+        return;
+      }
+      el.innerHTML = guias.map(g => {
+        const summary = CONFIG_LOJA.tamanhosDisponiveis
+          .map(sz => {
+            const r = g.medidas?.[sz];
+            return (r && (r.a || r.b || r.c)) ? `<span class="px-1.5 py-0.5 rounded bg-zinc-100 text-[10px] font-semibold text-zinc-700">${sz}: ${r.a||"-"}×${r.b||"-"}×${r.c||"-"}</span>` : "";
+          }).filter(Boolean).join("");
+        return `
+          <div class="bg-white p-3.5 rounded-2xl border border-zinc-200 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-bold text-zinc-900">${g.fornecedor} • ${g.categoria}</p>
+              </div>
+              <div class="flex items-center gap-1">
+                <button onclick="editGuide('${g.id}')" class="px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-[11px] font-semibold text-zinc-700">Editar</button>
+                <button onclick="deleteGuide('${g.id}')" class="px-2 py-1 rounded-lg hover:bg-red-50 text-[11px] font-semibold text-red-600">Excluir</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1">${summary || `<span class="text-[11px] text-zinc-400">Sem medidas preenchidas</span>`}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function editGuide(id) {
+      const g = (state.guias || []).find(x => x.id === id);
+      if (!g) return;
+      document.getElementById("gm-supplier").value = g.fornecedor;
+      document.getElementById("gm-category").value = g.categoria;
+      loadExistingGuideIntoForm();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function deleteGuide(id) {
+      if (!confirm("Excluir este guia de medidas?")) return;
+      state.guias = (state.guias || []).filter(x => x.id !== id);
+      saveState(state);
+      renderGuidesList();
+      loadExistingGuideIntoForm();
+      showToast("Guia removido.");
+    }
+
+    // EDITAR PEÇA / PREÇOS
+    function openEditModal(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      editingProductId = id;
+      editImageDataUrl = null;
+      document.getElementById("ep-img-preview").src = p.imagem;
+      document.getElementById("ep-img-file").value = "";
+      document.getElementById("ep-img-url").value = "";
+      document.getElementById("ep-visible").checked = p.visivel !== false;
+      document.getElementById("ep-name").value = p.nome;
+      document.getElementById("ep-category").value = p.categoria;
+      document.getElementById("ep-supplier").value = p.fornecedor || state.suppliers[0];
+      document.getElementById("ep-cost").value = (p.custo || 0).toFixed(2);
+      document.getElementById("ep-price").value = (p.preco || 0).toFixed(2);
+      document.getElementById("ep-price-pix").value = p.precoPix ? Number(p.precoPix).toFixed(2) : "";
+      document.getElementById("ep-desc").value = p.descricao || "";
+      document.getElementById("edit-modal").classList.remove("hidden");
+    }
+
+    function closeEditModal() {
+      document.getElementById("edit-modal").classList.add("hidden");
+      editingProductId = null;
+      editImageDataUrl = null;
+    }
+
+    function previewEditImage(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        editImageDataUrl = reader.result;
+        document.getElementById("ep-img-preview").src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveEditedProduct(e) {
+      e.preventDefault();
+      const p = state.products.find(x => x.id === editingProductId);
+      if (!p) return;
+      p.nome = document.getElementById("ep-name").value.trim();
+      p.categoria = document.getElementById("ep-category").value;
+      p.fornecedor = document.getElementById("ep-supplier").value;
+      p.custo = parseFloat(document.getElementById("ep-cost").value) || 0;
+      p.preco = parseFloat(document.getElementById("ep-price").value) || 0;
+      const pixVal = parseFloat(document.getElementById("ep-price-pix").value);
+      p.precoPix = pixVal > 0 ? pixVal : null;
+      p.descricao = document.getElementById("ep-desc").value.trim();
+      p.visivel = document.getElementById("ep-visible").checked;
+
+      const urlInput = document.getElementById("ep-img-url").value.trim();
+      if (editImageDataUrl) p.imagem = editImageDataUrl;
+      else if (urlInput) p.imagem = urlInput;
+
+      saveState(state);
+      closeEditModal();
+      renderAdminStock();
+      showToast("Alterações salvas!");
+    }
+
+    // ALERTAS
     function getTotalsBySize() {
       const totals = {};
       CONFIG_LOJA.tamanhosDisponiveis.forEach(sz => totals[sz] = 0);
       state.products.forEach(p => {
-        CONFIG_LOJA.tamanhosDisponiveis.forEach(sz => {
-          totals[sz] += (p.estoque[sz] || 0);
-        });
+        CONFIG_LOJA.tamanhosDisponiveis.forEach(sz => { totals[sz] += (p.estoque[sz] || 0); });
       });
       return totals;
     }
@@ -576,18 +858,15 @@
         const min = state.limites?.[sz] || 0;
         return min > 0 && totals[sz] < min;
       });
-
       const badge = document.getElementById("nav-alerts-badge");
       badge.textContent = lowSizes.length;
       badge.classList.toggle("hidden", lowSizes.length === 0);
 
       const banner = document.getElementById("stock-alert-banner");
       banner.classList.toggle("hidden", lowSizes.length === 0);
-
       if (lowSizes.length > 0) {
         document.getElementById("stock-alert-chips").innerHTML = lowSizes.map(sz => {
-          const cur = totals[sz];
-          const min = state.limites[sz];
+          const cur = totals[sz], min = state.limites[sz];
           return `<span class="px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-300 text-[11px] font-extrabold text-amber-900">
             ${sz}: ${cur}/${min} <span class="font-normal opacity-80">(faltam ${min - cur})</span>
           </span>`;
@@ -598,23 +877,16 @@
     function renderAlerts() {
       updateAlertIndicators();
       const totals = getTotalsBySize();
-      const el = document.getElementById("alerts-config-list");
-
-      el.innerHTML = CONFIG_LOJA.tamanhosDisponiveis.map(sz => {
-        const cur = totals[sz];
-        const min = state.limites?.[sz] || 0;
-        const isOff = min === 0;
-        const isLow = !isOff && cur < min;
+      document.getElementById("alerts-config-list").innerHTML = CONFIG_LOJA.tamanhosDisponiveis.map(sz => {
+        const cur = totals[sz], min = state.limites?.[sz] || 0;
+        const isOff = min === 0, isLow = !isOff && cur < min;
         const pct = isOff ? 100 : Math.min(100, Math.round((cur / min) * 100));
-
         const statusBadge = isOff
           ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-500">Desativado</span>`
           : isLow
             ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Repor (${min - cur})</span>`
             : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">OK</span>`;
-
         const barColor = isOff ? "bg-zinc-200" : isLow ? "bg-amber-500" : "bg-emerald-500";
-
         return `
           <div class="bg-white p-4 rounded-2xl border ${isLow ? "border-amber-300" : "border-zinc-200"} space-y-3">
             <div class="flex items-center justify-between gap-3">
@@ -635,26 +907,14 @@
             <div class="w-full h-2 bg-zinc-100 rounded-full overflow-hidden">
               <div class="h-full ${barColor} rounded-full transition-all" style="width: ${pct}%"></div>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join("");
     }
 
-    function adjLimit(sz, delta) {
-      const next = Math.max(0, (state.limites?.[sz] || 0) + delta);
-      state.limites[sz] = next;
-      saveState(state);
-      renderAlerts();
-    }
+    function adjLimit(sz, delta) { state.limites[sz] = Math.max(0, (state.limites?.[sz] || 0) + delta); saveState(state); renderAlerts(); }
+    function setLimit(sz, val) { state.limites[sz] = Math.max(0, parseInt(val) || 0); saveState(state); renderAlerts(); showToast(`Mínimo do tamanho ${sz} atualizado.`); }
 
-    function setLimit(sz, val) {
-      state.limites[sz] = Math.max(0, parseInt(val) || 0);
-      saveState(state);
-      renderAlerts();
-      showToast(`Mínimo do tamanho ${sz} atualizado.`);
-    }
-
-    // ENTRADA MÁGICA (IA REAL VIA GEMINI API)
+    // ENTRADA IA REAL
     function fillExampleOrder() {
       document.getElementById("ia-text").value =
 `Pedido de reposição:
@@ -695,10 +955,7 @@ Oversized Areia - 1M 2G 2GG
             canvas.height = Math.round(img.height * scale);
             canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
             const dataUrl = canvas.toDataURL("image/jpeg", quality);
-            resolve({
-              imageBase64: dataUrl.split(",")[1],
-              mimeType: "image/jpeg"
-            });
+            resolve({ imageBase64: dataUrl.split(",")[1], mimeType: "image/jpeg" });
           };
           img.src = reader.result;
         };
@@ -709,10 +966,7 @@ Oversized Areia - 1M 2G 2GG
     async function runSimulatedIA() {
       const text = document.getElementById("ia-text").value.trim();
       const file = document.getElementById("ia-img-file").files[0];
-
-      if (!text && !file) {
-        return showToast("Cole uma mensagem, envie um print ou use o exemplo.");
-      }
+      if (!text && !file) return showToast("Cole uma mensagem, envie um print ou use o exemplo.");
 
       const btn = document.getElementById("ia-parse-btn");
       btn.disabled = true;
@@ -725,21 +979,16 @@ Oversized Areia - 1M 2G 2GG
           payload.imageBase64 = compressed.imageBase64;
           payload.mimeType = compressed.mimeType;
         }
-
         const res = await fetch("/api/ler-pedido", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
-
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Erro ao ler pedido.");
 
         iaParsedItems = Array.isArray(data.items) ? data.items : [];
-        if (iaParsedItems.length === 0) {
-          showToast("A IA não encontrou peças nesse pedido.");
-          return;
-        }
+        if (iaParsedItems.length === 0) return showToast("A IA não encontrou peças nesse pedido.");
 
         document.getElementById("ia-input-area").classList.add("hidden");
         document.getElementById("ia-review").classList.remove("hidden");
@@ -759,16 +1008,13 @@ Oversized Areia - 1M 2G 2GG
         el.innerHTML = `<p class="text-center text-xs text-zinc-400 py-6">Todos os itens foram removidos.</p>`;
         return;
       }
-
       el.innerHTML = iaParsedItems.map((item, idx) => `
         <div class="p-3.5 rounded-2xl border space-y-2.5 ${item.condicional ? "bg-amber-50 border-amber-300" : "bg-white border-zinc-200"}">
           <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <p class="text-xs font-bold text-zinc-900">${item.nome}</p>
-                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-600">${item.categoria}</span>
-                ${item.condicional ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-200 text-amber-900">Condicional</span>` : ""}
-              </div>
+            <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+              <p class="text-xs font-bold text-zinc-900">${item.nome}</p>
+              <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-600">${item.categoria}</span>
+              ${item.condicional ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-200 text-amber-900">Condicional</span>` : ""}
             </div>
             <button type="button" onclick="removeIaItem(${idx})" class="text-xs font-bold text-zinc-400 hover:text-red-600 px-1.5">✕</button>
           </div>
@@ -778,22 +1024,13 @@ Oversized Areia - 1M 2G 2GG
                 <span class="text-[10px] font-bold text-zinc-500">${sz}</span>
                 <input type="number" min="0" value="${item.estoque[sz] || 0}" onchange="updateIaItemQty(${idx}, '${sz}', this.value)"
                   class="w-full px-2 py-1.5 bg-white border border-zinc-200 rounded-xl text-xs text-center font-extrabold" />
-              </div>
-            `).join("")}
+              </div>`).join("")}
           </div>
-        </div>
-      `).join("");
+        </div>`).join("");
     }
 
-    function updateIaItemQty(idx, sz, val) {
-      iaParsedItems[idx].estoque[sz] = Math.max(0, parseInt(val) || 0);
-    }
-
-    function removeIaItem(idx) {
-      iaParsedItems.splice(idx, 1);
-      renderIaItems();
-    }
-
+    function updateIaItemQty(idx, sz, val) { iaParsedItems[idx].estoque[sz] = Math.max(0, parseInt(val) || 0); }
+    function removeIaItem(idx) { iaParsedItems.splice(idx, 1); renderIaItems(); }
     function cancelIaReview() {
       iaParsedItems = [];
       document.getElementById("ia-review").classList.add("hidden");
@@ -802,56 +1039,36 @@ Oversized Areia - 1M 2G 2GG
 
     function confirmIaImport() {
       if (iaParsedItems.length === 0) return showToast("Nenhum item para importar.");
-
       const fornecedor = document.getElementById("ia-supplier").value;
       const precoPix = parseFloat(document.getElementById("ia-price-pix").value) || 0;
       const precoCartao = parseFloat(document.getElementById("ia-price-card").value) || 0;
-      const custoBase = parseFloat(document.getElementById("ia-cost").value) || 0;
-      const custoExtra = parseFloat(document.getElementById("ia-extra-cost").value) || 0;
-      const custoTotal = custoBase + custoExtra;
-
+      const custoTotal = (parseFloat(document.getElementById("ia-cost").value) || 0) + (parseFloat(document.getElementById("ia-extra-cost").value) || 0);
       let totalUnits = 0;
 
       iaParsedItems.forEach(item => {
         const sumItem = Object.values(item.estoque).reduce((a, b) => a + b, 0);
         if (sumItem === 0) return;
-
-        // Se já existir peça com mesmo nome, apenas soma o estoque
         const existing = state.products.find(p => p.nome.toLowerCase() === item.nome.toLowerCase());
         if (existing) {
-          CONFIG_LOJA.tamanhosDisponiveis.forEach(sz => {
-            existing.estoque[sz] = (existing.estoque[sz] || 0) + (item.estoque[sz] || 0);
-          });
+          CONFIG_LOJA.tamanhosDisponiveis.forEach(sz => { existing.estoque[sz] = (existing.estoque[sz] || 0) + (item.estoque[sz] || 0); });
         } else {
           state.products.unshift({
             id: "p" + Date.now() + Math.floor(Math.random() * 1000),
-            nome: item.nome,
-            categoria: item.categoria,
-            fornecedor,
-            preco: precoCartao || precoPix,
-            precoPix,
-            custo: custoTotal,
-            visivel: true,
+            nome: item.nome, categoria: item.categoria, fornecedor,
+            preco: precoCartao || precoPix, precoPix: precoPix || null, custo: custoTotal, visivel: true,
             descricao: `${item.categoria} importada via Entrada Mágica.`,
             imagem: makeMockImage("#e4e4e7", "#27272a", item.nome.slice(0, 14).toUpperCase()),
             estoque: { ...item.estoque }
           });
         }
-
         CONFIG_LOJA.tamanhosDisponiveis.forEach(sz => {
           const q = item.estoque[sz] || 0;
           if (q > 0) {
             totalUnits += q;
             state.movimentacoes.unshift({
               id: "m" + Date.now() + Math.floor(Math.random() * 1000),
-              tipo: "reposicao",
-              produtoNome: item.nome,
-              tamanho: sz,
-              quantidade: q,
-              valorUnitario: custoTotal,
-              custoUnitario: custoTotal,
-              pagamento: null,
-              cliente: "Entrada IA",
+              tipo: "reposicao", produtoNome: item.nome, tamanho: sz, quantidade: q,
+              valorUnitario: custoTotal, custoUnitario: custoTotal, pagamento: null, cliente: "Entrada IA",
               data: new Date().toISOString()
             });
           }
@@ -869,9 +1086,8 @@ Oversized Areia - 1M 2G 2GG
 
     function toggleManualForm() {
       const form = document.getElementById("manual-form");
-      const chev = document.getElementById("manual-chevron");
       const hidden = form.classList.toggle("hidden");
-      chev.style.transform = hidden ? "rotate(0deg)" : "rotate(180deg)";
+      document.getElementById("manual-chevron").style.transform = hidden ? "rotate(0deg)" : "rotate(180deg)";
     }
 
     // CONTROLE DO CATÁLOGO
@@ -899,14 +1115,12 @@ Oversized Areia - 1M 2G 2GG
     }
 
     function copyCatalogLink() {
-      const url = new URL("index.html", window.location.href).href;
-      navigator.clipboard.writeText(url).then(() => showToast("Link do catálogo copiado!"));
+      navigator.clipboard.writeText(new URL("index.html", window.location.href).href).then(() => showToast("Link do catálogo copiado!"));
     }
 
-    // FILTROS DE TAMANHO
+    // FILTROS E LISTA DE ESTOQUE
     function renderAdminSizeFilters() {
-      const el = document.getElementById("admin-size-filters");
-      el.innerHTML = `<span class="text-xs text-zinc-400 font-medium mr-1">Tam:</span>` +
+      document.getElementById("admin-size-filters").innerHTML = `<span class="text-xs text-zinc-400 font-medium mr-1">Tam:</span>` +
         CONFIG_LOJA.tamanhosDisponiveis.map(sz => {
           const active = adminSizes.has(sz);
           return `<button onclick="toggleAdminSize('${sz}')" class="w-9 h-8 rounded-lg text-xs font-bold border transition ${
@@ -915,21 +1129,9 @@ Oversized Areia - 1M 2G 2GG
         }).join("");
     }
 
-    function toggleAdminSize(sz) {
-      if (adminSizes.has(sz)) adminSizes.delete(sz);
-      else adminSizes.add(sz);
-      renderAdminSizeFilters();
-      renderAdminStock();
-    }
+    function toggleAdminSize(sz) { adminSizes.has(sz) ? adminSizes.delete(sz) : adminSizes.add(sz); renderAdminSizeFilters(); renderAdminStock(); }
+    function clearAdminFilters() { adminSizes.clear(); document.getElementById("admin-search").value = ""; renderAdminSizeFilters(); renderAdminStock(); }
 
-    function clearAdminFilters() {
-      adminSizes.clear();
-      document.getElementById("admin-search").value = "";
-      renderAdminSizeFilters();
-      renderAdminStock();
-    }
-
-    // LISTA DE ESTOQUE
     function renderAdminStock() {
       updateCatalogCard();
       updateAlertIndicators();
@@ -950,9 +1152,11 @@ Oversized Areia - 1M 2G 2GG
 
       el.innerHTML = filtered.map(p => {
         const isVisible = p.visivel !== false;
+        const pix = getPixPrice(p);
+        const showPix = hasPixDiscount(p);
         return `
           <div class="bg-white p-3.5 rounded-2xl border border-zinc-200 space-y-3 ${!isVisible ? "opacity-60" : ""}">
-            <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-3 min-w-0">
                 <img src="${p.imagem}" class="w-12 h-14 object-cover rounded-xl bg-zinc-100 shrink-0" />
                 <div class="min-w-0">
@@ -961,16 +1165,21 @@ Oversized Areia - 1M 2G 2GG
                     ${!isVisible ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-zinc-200 text-zinc-600 shrink-0">Oculta</span>` : ""}
                   </div>
                   <p class="text-[11px] text-zinc-500 mt-0.5">${p.categoria} • ${p.fornecedor || "Sem fornecedor"}</p>
-                  <p class="text-xs font-extrabold text-zinc-900 mt-0.5">${formatBRL(p.preco)} <span class="font-normal text-zinc-400 text-[11px]">(custo ${formatBRL(p.custo)})</span></p>
+                  <p class="text-[11px] sm:text-xs font-extrabold text-zinc-900 mt-0.5">
+                    ${showPix ? `<span class="text-emerald-700">${formatBRL(pix)} Pix</span> • ` : ""}${formatBRL(p.preco)}
+                    <span class="font-normal text-zinc-400 text-[10px]">(custo ${formatBRL(p.custo)})</span>
+                  </p>
                 </div>
               </div>
 
-              <div class="flex items-center gap-1 shrink-0">
-                <button onclick="toggleProductVisibility('${p.id}')" title="${isVisible ? "Ocultar do catálogo" : "Mostrar no catálogo"}" class="p-2 rounded-xl hover:bg-zinc-100 text-zinc-500">
+              <div class="flex items-center gap-0.5 shrink-0">
+                <button onclick="openEditModal('${p.id}')" title="Editar peça" class="p-2 rounded-xl hover:bg-zinc-100 text-zinc-500">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </button>
+                <button onclick="toggleProductVisibility('${p.id}')" title="${isVisible ? "Ocultar" : "Mostrar"}" class="p-2 rounded-xl hover:bg-zinc-100 text-zinc-500">
                   ${isVisible
                     ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`
-                    : `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24M1 1l22 22"/></svg>`
-                  }
+                    : `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24M1 1l22 22"/></svg>`}
                 </button>
                 <button onclick="deleteProduct('${p.id}')" title="Remover peça" class="p-2 rounded-xl hover:bg-red-50 text-zinc-400 hover:text-red-600">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
@@ -981,73 +1190,68 @@ Oversized Areia - 1M 2G 2GG
             <div class="grid grid-cols-4 gap-2">
               ${CONFIG_LOJA.tamanhosDisponiveis.map(sz => {
                 const qty = p.estoque[sz] || 0;
-                const tone = qty === 0
-                  ? "bg-zinc-50 border-zinc-200 text-zinc-400"
-                  : qty === 1
-                    ? "bg-amber-50 border-amber-300 text-amber-800"
-                    : "bg-emerald-50/70 border-emerald-200 text-emerald-900";
+                const tone = qty === 0 ? "bg-zinc-50 border-zinc-200 text-zinc-400"
+                  : qty === 1 ? "bg-amber-50 border-amber-300 text-amber-800"
+                  : "bg-emerald-50/70 border-emerald-200 text-emerald-900";
                 return `
                   <button onclick="openMovModal('${p.id}','${sz}')" class="py-2 rounded-xl border ${tone} flex flex-col items-center justify-center active:scale-95 transition">
                     <span class="text-[10px] font-bold opacity-75">${sz}</span>
                     <span class="text-sm font-extrabold leading-tight">${qty}</span>
-                  </button>
-                `;
+                  </button>`;
               }).join("")}
             </div>
-          </div>
-        `;
+          </div>`;
       }).join("");
     }
 
-    // MODAL DE VENDA / REPOSIÇÃO
+    // MODAL VENDA / REPOSIÇÃO
     function openMovModal(productId, size) {
       const p = state.products.find(x => x.id === productId);
       if (!p) return;
-      movProduct = p;
-      movSize = size;
-      movQty = 1;
-      movPayment = "Pix";
-
+      movProduct = p; movSize = size; movQty = 1; movPayment = "Pix";
       document.getElementById("mm-img").src = p.imagem;
       document.getElementById("mm-title").textContent = p.nome;
       document.getElementById("mm-sub").textContent = `Tamanho ${size} • Em estoque: ${p.estoque[size] || 0}`;
       document.getElementById("mm-client").value = "";
-
-      const hasStock = (p.estoque[size] || 0) > 0;
-      setMovType(hasStock ? "venda" : "reposicao");
+      setMovType((p.estoque[size] || 0) > 0 ? "venda" : "reposicao");
       document.getElementById("mov-modal").classList.remove("hidden");
     }
 
-    function closeMovModal() {
-      document.getElementById("mov-modal").classList.add("hidden");
+    function closeMovModal() { document.getElementById("mov-modal").classList.add("hidden"); }
+
+    function applyDefaultMovPrice() {
+      if (movType === "venda") {
+        const val = movPayment === "Pix" ? getPixPrice(movProduct) : (parseFloat(movProduct.preco) || 0);
+        document.getElementById("mm-val").value = val.toFixed(2);
+      } else {
+        document.getElementById("mm-val").value = (parseFloat(movProduct.custo) || 0).toFixed(2);
+      }
     }
 
     function setMovType(type) {
-      movType = type;
-      movQty = 1;
+      movType = type; movQty = 1;
       const isSale = type === "venda";
       document.getElementById("mm-type-venda").className = `py-2 rounded-xl text-xs font-bold transition ${isSale ? "bg-emerald-600 text-white shadow-xs" : "text-zinc-600"}`;
       document.getElementById("mm-type-reposicao").className = `py-2 rounded-xl text-xs font-bold transition ${!isSale ? "bg-zinc-900 text-white shadow-xs" : "text-zinc-600"}`;
       document.getElementById("mm-sale-fields").classList.toggle("hidden", !isSale);
       document.getElementById("mm-val-label").textContent = isSale ? "Valor unitário (R$)" : "Custo unitário (R$)";
-      document.getElementById("mm-val").value = (isSale ? movProduct.preco : (movProduct.custo || 0)).toFixed(2);
+      applyDefaultMovPrice();
       renderPaymentButtons();
       updateMovBtn();
     }
 
     function renderPaymentButtons() {
-      const el = document.getElementById("mm-payments");
-      el.innerHTML = PAYMENT_METHODS.map(pm => {
-        const active = pm === movPayment;
-        return `<button type="button" onclick="selectPayment('${pm}')" class="py-2 rounded-xl text-xs font-bold border transition ${
-          active ? "bg-zinc-900 text-white border-zinc-900" : "bg-white text-zinc-600 border-zinc-200"
-        }">${pm}</button>`;
-      }).join("");
+      document.getElementById("mm-payments").innerHTML = PAYMENT_METHODS.map(pm => `
+        <button type="button" onclick="selectPayment('${pm}')" class="py-2 rounded-xl text-xs font-bold border transition ${
+          pm === movPayment ? "bg-zinc-900 text-white border-zinc-900" : "bg-white text-zinc-600 border-zinc-200"
+        }">${pm}</button>`).join("");
     }
 
     function selectPayment(pm) {
       movPayment = pm;
+      applyDefaultMovPrice();
       renderPaymentButtons();
+      updateMovBtn();
     }
 
     function adjMovQty(delta) {
@@ -1062,13 +1266,12 @@ Oversized Areia - 1M 2G 2GG
     function updateMovBtn() {
       document.getElementById("mm-qty").textContent = movQty;
       const unit = parseFloat(document.getElementById("mm-val").value) || 0;
-      const total = unit * movQty;
       const btn = document.getElementById("mm-confirm-btn");
       if (movType === "venda") {
         const avail = movProduct.estoque[movSize] || 0;
         btn.disabled = avail === 0;
         btn.className = "w-full py-3.5 rounded-2xl text-white font-bold text-sm transition shadow-sm bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40";
-        btn.textContent = avail === 0 ? "Sem estoque para vender" : `Confirmar Venda • ${formatBRL(total)}`;
+        btn.textContent = avail === 0 ? "Sem estoque para vender" : `Confirmar Venda • ${formatBRL(unit * movQty)}`;
       } else {
         btn.disabled = false;
         btn.className = "w-full py-3.5 rounded-2xl text-white font-bold text-sm transition shadow-sm bg-zinc-900 hover:bg-zinc-800";
@@ -1079,74 +1282,57 @@ Oversized Areia - 1M 2G 2GG
     function confirmMovement() {
       const unit = parseFloat(document.getElementById("mm-val").value) || 0;
       const current = movProduct.estoque[movSize] || 0;
-
       if (movType === "venda") {
         if (movQty > current) return showToast("Estoque insuficiente.");
         movProduct.estoque[movSize] = current - movQty;
       } else {
         movProduct.estoque[movSize] = current + movQty;
       }
-
       state.movimentacoes.unshift({
-        id: "m" + Date.now(),
-        tipo: movType,
-        produtoNome: movProduct.nome,
-        tamanho: movSize,
-        quantidade: movQty,
-        valorUnitario: unit,
-        custoUnitario: movProduct.custo || 0,
+        id: "m" + Date.now(), tipo: movType, produtoNome: movProduct.nome, tamanho: movSize, quantidade: movQty,
+        valorUnitario: unit, custoUnitario: movProduct.custo || 0,
         pagamento: movType === "venda" ? movPayment : null,
         cliente: movType === "venda" ? document.getElementById("mm-client").value.trim() : "",
         data: new Date().toISOString()
       });
-
       saveState(state);
       closeMovModal();
       renderAdminStock();
       showToast(movType === "venda" ? "Venda registrada!" : "Estoque atualizado!");
     }
 
-    // RESUMO FINANCEIRO
+    // RESUMO
     function renderSummary() {
       let salesTotal = 0, salesQty = 0, salesProfit = 0;
       const payTotals = { Pix: 0, Cartão: 0, Dinheiro: 0, Promo: 0 };
-
       state.movimentacoes.forEach(m => {
         if (m.tipo === "venda") {
           const sub = m.valorUnitario * m.quantidade;
-          salesTotal += sub;
-          salesQty += m.quantidade;
+          salesTotal += sub; salesQty += m.quantidade;
           salesProfit += (m.valorUnitario - (m.custoUnitario || 0)) * m.quantidade;
           if (payTotals[m.pagamento] !== undefined) payTotals[m.pagamento] += sub;
         }
       });
-
       let stockSale = 0, stockCost = 0, stockUnits = 0;
       state.products.forEach(p => {
         const sum = Object.values(p.estoque).reduce((a, b) => a + b, 0);
-        stockUnits += sum;
-        stockSale += sum * (p.preco || 0);
-        stockCost += sum * (p.custo || 0);
+        stockUnits += sum; stockSale += sum * (p.preco || 0); stockCost += sum * (p.custo || 0);
       });
-
       document.getElementById("sum-sales-val").textContent = formatBRL(salesTotal);
       document.getElementById("sum-sales-sub").textContent = `${salesQty} ${salesQty === 1 ? "peça" : "peças"} • Lucro: ${formatBRL(salesProfit)}`;
       document.getElementById("sum-stock-val").textContent = formatBRL(stockSale);
       document.getElementById("sum-stock-sub").textContent = `Custo: ${formatBRL(stockCost)} • ${stockUnits} un.`;
-
       document.getElementById("sum-payments").innerHTML = PAYMENT_METHODS.map(pm => `
         <div class="bg-zinc-50 border border-zinc-100 rounded-xl p-2.5">
           <p class="text-[10px] font-semibold text-zinc-500">${pm}</p>
           <p class="text-xs font-extrabold text-zinc-900 mt-0.5">${formatBRL(payTotals[pm])}</p>
-        </div>
-      `).join("");
+        </div>`).join("");
 
       const list = document.getElementById("movements-list");
       if (state.movimentacoes.length === 0) {
         list.innerHTML = `<p class="text-center text-sm text-zinc-400 py-8">Nenhuma movimentação ainda.</p>`;
         return;
       }
-
       list.innerHTML = state.movimentacoes.slice(0, 25).map(m => {
         const isSale = m.tipo === "venda";
         const dt = new Date(m.data);
@@ -1167,12 +1353,11 @@ Oversized Areia - 1M 2G 2GG
             <p class="text-xs sm:text-sm font-extrabold shrink-0 ${isSale ? "text-emerald-600" : "text-zinc-600"}">
               ${isSale ? "+" : "−"}${formatBRL(m.valorUnitario * m.quantidade)}
             </p>
-          </div>
-        `;
+          </div>`;
       }).join("");
     }
 
-    // CADASTRO E EXCLUSÃO
+    // CADASTRO, FORNECEDORES E RESET
     function deleteProduct(id) {
       if (!confirm("Remover esta peça do catálogo?")) return;
       state.products = state.products.filter(x => x.id !== id);
@@ -1183,7 +1368,7 @@ Oversized Areia - 1M 2G 2GG
 
     function renderSupplierSelects() {
       const html = state.suppliers.map(s => `<option value="${s}">${s}</option>`).join("");
-      ["np-supplier", "ia-supplier"].forEach(id => {
+      ["np-supplier", "ia-supplier", "ep-supplier", "gm-supplier"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = html;
       });
@@ -1198,13 +1383,17 @@ Oversized Areia - 1M 2G 2GG
         saveState(state);
         renderSupplierSelects();
       }
-      if (targetSelectId) document.getElementById(targetSelectId).value = clean;
+      if (targetSelectId) {
+        document.getElementById(targetSelectId).value = clean;
+        if (targetSelectId === "gm-supplier") loadExistingGuideIntoForm();
+      }
     }
 
     function saveNewProduct(e) {
       e.preventDefault();
       const nome = document.getElementById("np-name").value.trim();
       const preco = parseFloat(document.getElementById("np-price").value);
+      const pixVal = parseFloat(document.getElementById("np-price-pix").value);
       const custo = parseFloat(document.getElementById("np-cost").value) || 0;
       const categoria = document.getElementById("np-category").value;
       const fornecedor = document.getElementById("np-supplier").value;
@@ -1213,14 +1402,12 @@ Oversized Areia - 1M 2G 2GG
       const fileInput = document.getElementById("np-img-file").files[0];
 
       const estoque = {};
-      CONFIG_LOJA.tamanhosDisponiveis.forEach(sz => {
-        estoque[sz] = Math.max(0, parseInt(document.getElementById(`np-stock-${sz}`).value) || 0);
-      });
+      CONFIG_LOJA.tamanhosDisponiveis.forEach(sz => { estoque[sz] = Math.max(0, parseInt(document.getElementById(`np-stock-${sz}`).value) || 0); });
 
       const finalize = (imagem) => {
         state.products.unshift({
-          id: "p" + Date.now(),
-          nome, preco, custo, visivel: true, categoria, fornecedor, descricao,
+          id: "p" + Date.now(), nome, preco, precoPix: pixVal > 0 ? pixVal : null, custo, visivel: true,
+          categoria, fornecedor, descricao,
           imagem: imagem || makeMockImage("#e4e4e7", "#27272a", nome.slice(0, 14).toUpperCase()),
           estoque
         });
@@ -1241,13 +1428,15 @@ Oversized Areia - 1M 2G 2GG
     }
 
     function resetDemoData() {
-      if (!confirm("Restaurar os 6 produtos, vendas e limites iniciais da demo?")) return;
+      if (!confirm("Restaurar os 6 produtos, vendas, limites e guias de medidas iniciais da demo?")) return;
       localStorage.removeItem(CONFIG_LOJA.storageKey);
       state = loadState();
       renderSupplierSelects();
       renderAdminStock();
       renderSummary();
       renderAlerts();
+      renderGuidesList();
+      loadExistingGuideIntoForm();
       showToast("Demo restaurada!");
     }
 
