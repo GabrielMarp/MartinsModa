@@ -10,10 +10,9 @@ const CONFIG_LOJA = {
   whatsapp: "5592999999999", // DDI + DDD + Número (somente dígitos)
   pinAdmin: "1234",
   tamanhosDisponiveis: ["P", "M", "G", "GG"],
-  storageKey: "martins_demo_v1"
+  storageKey: "martins_demo_v2"
 };
 
-// Gerador de imagem SVG minimalista para a demo funcionar 100% offline
 function makeMockImage(bg, accent, label) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="750" viewBox="0 0 600 750">
     <rect width="600" height="750" fill="${bg}"/>
@@ -30,6 +29,8 @@ const SEED_PRODUCTS = [
     categoria: "Tradicional",
     fornecedor: "Fornecedor Alpha",
     preco: 89.90,
+    custo: 42.00,
+    visivel: true,
     descricao: "Toque macio, gola reforçada e caimento alinhado que não perde a forma após a lavagem.",
     imagem: makeMockImage("#e4e4e7", "#18181b", "PIMA PRETA"),
     estoque: { P: 3, M: 5, G: 1, GG: 0 }
@@ -40,6 +41,8 @@ const SEED_PRODUCTS = [
     categoria: "Oversized",
     fornecedor: "Fornecedor Alpha",
     preco: 109.90,
+    custo: 54.00,
+    visivel: true,
     descricao: "Malha pesada de alta gramatura com ombros deslocados e visual urbano limpo.",
     imagem: makeMockImage("#d6d3d1", "#fafaf9", "OVERSIZED OFF-WHITE"),
     estoque: { P: 1, M: 4, G: 2, GG: 2 }
@@ -50,6 +53,8 @@ const SEED_PRODUCTS = [
     categoria: "Polo",
     fornecedor: "Fornecedor Beta",
     preco: 129.90,
+    custo: 62.00,
+    visivel: true,
     descricao: "Estrutura respirável, botões discretos no mesmo tom e acabamento impecável para o dia a dia.",
     imagem: makeMockImage("#e5e7eb", "#3f4f3c", "POLO VERDE"),
     estoque: { P: 0, M: 2, G: 3, GG: 1 }
@@ -60,6 +65,8 @@ const SEED_PRODUCTS = [
     categoria: "Tradicional",
     fornecedor: "Fornecedor Alpha",
     preco: 89.90,
+    custo: 42.00,
+    visivel: true,
     descricao: "Modelagem clássica versátil, ideal para usar sozinha ou sob jaquetas e camisas abertas.",
     imagem: makeMockImage("#e2e8f0", "#1e3a5f", "BÁSICA MARINHO"),
     estoque: { P: 2, M: 1, G: 4, GG: 2 }
@@ -70,6 +77,8 @@ const SEED_PRODUCTS = [
     categoria: "Oversized",
     fornecedor: "Fornecedor Beta",
     preco: 109.90,
+    custo: 54.00,
+    visivel: true,
     descricao: "Estonagem sutil e caimento amplo confortável. Gola canelada 2,5 cm.",
     imagem: makeMockImage("#e4e4e7", "#3f3f46", "OVERSIZED GRAFITE"),
     estoque: { P: 2, M: 0, G: 1, GG: 3 }
@@ -80,6 +89,8 @@ const SEED_PRODUCTS = [
     categoria: "Calça",
     fornecedor: "Fornecedor Beta",
     preco: 179.90,
+    custo: 88.00,
+    visivel: true,
     descricao: "Tecido liso com elastano, corte slim reto e acabamento anti-pilling que segura menos fiapos.",
     imagem: makeMockImage("#f4f4f5", "#09090b", "SARJA CHINO"),
     estoque: { P: 1, M: 3, G: 2, GG: 0 }
@@ -88,15 +99,63 @@ const SEED_PRODUCTS = [
 
 const SEED_SUPPLIERS = ["Fornecedor Alpha", "Fornecedor Beta"];
 
+function getSeedMovements() {
+  const now = Date.now();
+  const h = 3600 * 1000;
+  return [
+    {
+      id: "m1",
+      tipo: "venda",
+      produtoNome: "Camiseta Básica Algodão Pima Preta",
+      tamanho: "M",
+      quantidade: 2,
+      valorUnitario: 89.90,
+      custoUnitario: 42.00,
+      pagamento: "Pix",
+      cliente: "Lucas Andrade",
+      data: new Date(now - 2 * h).toISOString()
+    },
+    {
+      id: "m2",
+      tipo: "venda",
+      produtoNome: "Polo Piquet Minimalista Verde Militar",
+      tamanho: "G",
+      quantidade: 1,
+      valorUnitario: 129.90,
+      custoUnitario: 62.00,
+      pagamento: "Cartão",
+      cliente: "Rafael Costa",
+      data: new Date(now - 18 * h).toISOString()
+    },
+    {
+      id: "m3",
+      tipo: "venda",
+      produtoNome: "Calça Sarja Chino Preta",
+      tamanho: "G",
+      quantidade: 1,
+      valorUnitario: 179.90,
+      custoUnitario: 88.00,
+      pagamento: "Pix",
+      cliente: "",
+      data: new Date(now - 42 * h).toISOString()
+    }
+  ];
+}
+
 // HELPERS COMPARTILHADOS
 function loadState() {
   const saved = localStorage.getItem(CONFIG_LOJA.storageKey);
   if (saved) {
-    try { return JSON.parse(saved); } catch (e) {}
+    try {
+      const parsed = JSON.parse(saved);
+      if (!parsed.movimentacoes) parsed.movimentacoes = getSeedMovements();
+      return parsed;
+    } catch (e) {}
   }
   return {
     products: JSON.parse(JSON.stringify(SEED_PRODUCTS)),
-    suppliers: [...SEED_SUPPLIERS]
+    suppliers: [...SEED_SUPPLIERS],
+    movimentacoes: getSeedMovements()
   };
 }
 
@@ -105,7 +164,7 @@ function saveState(data) {
 }
 
 function formatBRL(val) {
-  return Number(val).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  return Number(val || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
 function showToast(msg) {
