@@ -29,6 +29,7 @@ const SEED_PRODUCTS = [
     categoria: "Tradicional",
     fornecedor: "Fornecedor Alpha",
     preco: 89.90,
+    precoPix: 84.90,
     custo: 42.00,
     visivel: true,
     descricao: "Toque macio, gola reforçada e caimento alinhado que não perde a forma após a lavagem.",
@@ -41,6 +42,7 @@ const SEED_PRODUCTS = [
     categoria: "Oversized",
     fornecedor: "Fornecedor Alpha",
     preco: 109.90,
+    precoPix: 99.90,
     custo: 54.00,
     visivel: true,
     descricao: "Malha pesada de alta gramatura com ombros deslocados e visual urbano limpo.",
@@ -53,6 +55,7 @@ const SEED_PRODUCTS = [
     categoria: "Polo",
     fornecedor: "Fornecedor Beta",
     preco: 129.90,
+    precoPix: 119.90,
     custo: 62.00,
     visivel: true,
     descricao: "Estrutura respirável, botões discretos no mesmo tom e acabamento impecável para o dia a dia.",
@@ -65,6 +68,7 @@ const SEED_PRODUCTS = [
     categoria: "Tradicional",
     fornecedor: "Fornecedor Alpha",
     preco: 89.90,
+    precoPix: 84.90,
     custo: 42.00,
     visivel: true,
     descricao: "Modelagem clássica versátil, ideal para usar sozinha ou sob jaquetas e camisas abertas.",
@@ -77,6 +81,7 @@ const SEED_PRODUCTS = [
     categoria: "Oversized",
     fornecedor: "Fornecedor Beta",
     preco: 109.90,
+    precoPix: 99.90,
     custo: 54.00,
     visivel: true,
     descricao: "Estonagem sutil e caimento amplo confortável. Gola canelada 2,5 cm.",
@@ -89,6 +94,7 @@ const SEED_PRODUCTS = [
     categoria: "Calça",
     fornecedor: "Fornecedor Beta",
     preco: 179.90,
+    precoPix: 169.90,
     custo: 88.00,
     visivel: true,
     descricao: "Tecido liso com elastano, corte slim reto e acabamento anti-pilling que segura menos fiapos.",
@@ -98,6 +104,9 @@ const SEED_PRODUCTS = [
 ];
 
 const SEED_SUPPLIERS = ["Fornecedor Alpha", "Fornecedor Beta"];
+
+// Mínimo geral somando todas as peças da loja (0 = não monitorar)
+const SEED_LIMITES = { P: 10, M: 12, G: 12, GG: 10 };
 
 function getSeedMovements() {
   const now = Date.now();
@@ -149,13 +158,15 @@ function loadState() {
     try {
       const parsed = JSON.parse(saved);
       if (!parsed.movimentacoes) parsed.movimentacoes = getSeedMovements();
+      if (!parsed.limites) parsed.limites = { ...SEED_LIMITES };
       return parsed;
     } catch (e) {}
   }
   return {
     products: JSON.parse(JSON.stringify(SEED_PRODUCTS)),
     suppliers: [...SEED_SUPPLIERS],
-    movimentacoes: getSeedMovements()
+    movimentacoes: getSeedMovements(),
+    limites: { ...SEED_LIMITES }
   };
 }
 
