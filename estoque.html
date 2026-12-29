@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Gestão de Estoque — Martins Moda Casual</title>
+  <link rel="icon" type="image/webp" href="logo.webp" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="bg-zinc-50 text-zinc-900 min-h-screen flex flex-col">
+
+  <!-- TELA DE LOGIN (PIN) -->
+  <div id="login-screen" class="flex-1 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-3xl p-6 space-y-5 shadow-xl border border-zinc-200/80 text-center fade-in">
+      <div class="flex flex-col items-center gap-2">
+        <div id="login-logo" class="w-12 h-12 rounded-2xl flex items-center justify-center font-extrabold text-base overflow-hidden">MM</div>
+        <div>
+          <h1 id="login-brand" class="font-bold text-lg"></h1>
+          <p class="text-xs text-zinc-500">Painel de Gestão de Estoque</p>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <input id="pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••"
+          onkeydown="if(event.key==='Enter') checkPin()"
+          class="w-full text-center text-2xl tracking-[0.5em] font-bold py-3 bg-zinc-50 border border-zinc-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-zinc-900" />
+        <p id="pin-error" class="hidden text-xs text-red-500 font-medium">PIN incorreto.</p>
+      </div>
+
+      <button onclick="checkPin()" class="w-full py-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-bold transition shadow-sm">
+        Entrar no Painel
+      </button>
+
+      <a href="index.html" class="inline-block text-xs text-zinc-500 hover:text-zinc-900 underline underline-offset-2">
+        Voltar para o catálogo
+      </a>
+    </div>
+  </div>
+
+  <!-- PAINEL PRINCIPAL -->
+  <div id="admin-app" class="hidden flex-1 flex flex-col fade-in">
+    <header class="sticky top-0 z-30 bg-white border-b border-zinc-200">
+      <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="header-logo" class="w-9 h-9 rounded-xl flex items-center justify-center font-extrabold text-xs shrink-0 overflow-hidden">MM</div>
+          <div class="min-w-0">
+            <h1 class="font-bold text-sm sm:text-base leading-tight truncate">Gestão de Estoque</h1>
+            <p id="header-brand" class="text-[11px] text-zinc-500 truncate"></p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="index.html" target="_blank" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-zinc-700 bg-zinc-100 hover:bg-zinc-200 transition">
+            Ver Catálogo ↗
+          </a>
+          <button onclick="resetDemoData()" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 transition">
+            Resetar
+          </button>
+          <button onclick="logout()" title="Sair" class="p-2 rounded-xl text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Abas -->
+      <div class="max-w-4xl mx-auto px-4 flex gap-6 text-sm font-medium border-t border-zinc-100">
+        <button onclick="switchTab('stock')" id="tab-stock" class="py-3 border-b-2 border-zinc-900 text-zinc-900">Estoque Rápido</button>
+        <button onclick="switchTab('new')" id="tab-new" class="py-3 border-b-2 border-transparent text-zinc-500 hover:text-zinc-800">+ Nova Peça</button>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-5 space-y-5">
+
+      <!-- RESUMO RÁPIDO -->
+      <section class="grid grid-cols-3 gap-2.5 sm:gap-4">
+        <div class="bg-white p-3.5 rounded-2xl border border-zinc-200/80">
+          <p class="text-[11px] text-zinc-500 font-medium">Unidades totais</p>
+          <p id="kpi-total" class="text-xl sm:text-2xl font-extrabold text-zinc-900 mt-0.5">0</p>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border border-zinc-200/80">
+          <p class="text-[11px] text-amber-600 font-medium">Última peça</p>
+          <p id="kpi-low" class="text-xl sm:text-2xl font-extrabold text-amber-600 mt-0.5">0</p>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border border-zinc-200/80">
+          <p class="text-[11px] text-red-600 font-medium">Esgotadas</p>
+          <p id="kpi-out" class="text-xl sm:text-2xl font-extrabold text-red-600 mt-0.5">0</p>
+        </div>
+      </section>
+
+      <!-- ABA ESTOQUE -->
+      <section id="panel-stock" class="space-y-3">
+        <div class="relative">
+          <svg class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input id="admin-search" type="text" placeholder="Filtrar por nome, categoria ou fornecedor..." oninput="renderAdminStock()"
+            class="w-full pl-10 pr-4 py-2.5 bg-white border border-zinc-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/15" />
+        </div>
+        <div id="stock-list" class="space-y-3"></div>
+      </section>
+
+      <!-- ABA NOVA PEÇA -->
+      <section id="panel-new" class="hidden">
+        <form onsubmit="saveNewProduct(event)" class="bg-white p-5 rounded-2xl border border-zinc-200 space-y-4">
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-semibold text-zinc-700">Nome da peça *</label>
+              <input id="np-name" required type="text" placeholder="Ex: Camiseta Oversized Preta" class="mt-1 w-full px-3 py-2 border border-zinc-200 rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-zinc-700">Preço (R$) *</label>
+              <input id="np-price" required type="number" step="0.01" min="0" placeholder="89.90" class="mt-1 w-full px-3 py-2 border border-zinc-200 rounded-xl text-sm" />
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-semibold text-zinc-700">Modelagem / Categoria *</label>
+              <select id="np-category" class="mt-1 w-full px-3 py-2 border border-zinc-200 rounded-xl text-sm bg-white">
+                <option value="Tradicional">Tradicional</option>
+                <option value="Oversized">Oversized</option>
+                <option value="Polo">Polo</option>
+                <option value="Calça">Calça</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-zinc-700">Fornecedor</label>
+              <div class="mt-1 flex gap-1.5">
+                <select id="np-supplier" class="flex-1 px-3 py-2 border border-zinc-200 rounded-xl text-sm bg-white"></select>
+                <button type="button" onclick="addNewSupplier()" title="Cadastrar fornecedor" class="px-3 py-2 bg-zinc-900 text-white rounded-xl text-sm font-bold">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="text-xs font-semibold text-zinc-700">Descrição curta</label>
+            <textarea id="np-desc" rows="2" placeholder="Tecido, caimento, diferenciais..." class="mt-1 w-full px-3 py-2 border border-zinc-200 rounded-xl text-sm"></textarea>
+          </div>
+
+          <div>
+            <label class="text-xs font-semibold text-zinc-700">Foto (URL ou arquivo local)</label>
+            <div class="mt-1 flex flex-col sm:flex-row gap-2">
+              <input id="np-img-url" type="url" placeholder="https://..." class="flex-1 px-3 py-2 border border-zinc-200 rounded-xl text-sm" />
+              <input id="np-img-file" type="file" accept="image/*" class="text-xs file:mr-2 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-zinc-100 file:font-semibold hover:file:bg-zinc-200" />
+            </div>
+          </div>
+
+          <div>
+            <label class="text-xs font-semibold text-zinc-700 block mb-2">Estoque inicial por tamanho</label>
+            <div class="grid grid-cols-4 gap-2">
+              <div><span class="text-[11px] text-zinc-500">P</span><input id="np-stock-P" type="number" min="0" value="2" class="w-full px-2.5 py-1.5 border border-zinc-200 rounded-xl text-sm text-center" /></div>
+              <div><span class="text-[11px] text-zinc-500">M</span><input id="np-stock-M" type="number" min="0" value="3" class="w-full px-2.5 py-1.5 border border-zinc-200 rounded-xl text-sm text-center" /></div>
+              <div><span class="text-[11px] text-zinc-500">G</span><input id="np-stock-G" type="number" min="0" value="2" class="w-full px-2.5 py-1.5 border border-zinc-200 rounded-xl text-sm text-center" /></div>
+              <div><span class="text-[11px] text-zinc-500">GG</span><input id="np-stock-GG" type="number" min="0" value="1" class="w-full px-2.5 py-1.5 border border-zinc-200 rounded-xl text-sm text-center" /></div>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3 bg-zinc-900 hover:bg-zinc-800 text-white font-bold text-sm rounded-2xl transition">
+            Salvar Peça no Catálogo
+          </button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-zinc-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg"></div>
+
+  <script src="config.js"></script>
+  <script>
+    let state = loadState();
+    const SESSION_KEY = CONFIG_LOJA.storageKey + "_auth";
+
+    function init() {
+      document.title = `Estoque — ${CONFIG_LOJA.nome}`;
+      applyBrandLogo("login-logo");
+      applyBrandLogo("header-logo");
+      document.getElementById("login-brand").textContent = CONFIG_LOJA.nome;
+      document.getElementById("header-brand").textContent = `${CONFIG_LOJA.nome} • Demo`;
+
+      if (sessionStorage.getItem(SESSION_KEY) === "ok") {
+        showPanel();
+      } else {
+        setTimeout(() => document.getElementById("pin-input").focus(), 100);
+      }
+    }
+
+    function checkPin() {
+      const val = document.getElementById("pin-input").value.trim();
+      if (val === CONFIG_LOJA.pinAdmin) {
+        sessionStorage.setItem(SESSION_KEY, "ok");
+        document.getElementById("pin-error").classList.add("hidden");
+        showPanel();
+      } else {
+        document.getElementById("pin-error").classList.remove("hidden");
+      }
+    }
+
+    function showPanel() {
+      document.getElementById("login-screen").classList.add("hidden");
+      document.getElementById("admin-app").classList.remove("hidden");
+      renderSupplierSelect();
+      renderAdminStock();
+    }
+
+    function logout() {
+      sessionStorage.removeItem(SESSION_KEY);
+      document.getElementById("pin-input").value = "";
+      document.getElementById("admin-app").classList.add("hidden");
+      document.getElementById("login-screen").classList.remove("hidden");
+      document.getElementById("pin-input").focus();
+    }
+
+    function switchTab(tab) {
+      const isStock = tab === "stock";
+      document.getElementById("panel-stock").classList.toggle("hidden", !isStock);
+      document.getElementById("panel-new").classList.toggle("hidden", isStock);
+      document.getElementById("tab-stock").className = `py-3 border-b-2 ${isStock ? "border-zinc-900 text-zinc-900" : "border-transparent text-zinc-500"}`;
+      document.getElementById("tab-new").className = `py-3 border-b-2 ${!isStock ? "border-zinc-900 text-zinc-900" : "border-transparent text-zinc-500"}`;
+    }
+
+    function updateKPIs() {
+      let total = 0, low = 0, out = 0;
+      state.products.forEach(p => {
+        const sum = Object.values(p.estoque).reduce((a, b) => a + b, 0);
+        total += sum;
+        if (sum === 0) out++;
+        else if (sum === 1) low++;
+      });
+      document.getElementById("kpi-total").textContent = total;
+      document.getElementById("kpi-low").textContent = low;
+      document.getElementById("kpi-out").textContent = out;
+    }
+
+    function renderAdminStock() {
+      updateKPIs();
+      const q = document.getElementById("admin-search").value.trim().toLowerCase();
+      const filtered = state.products.filter(p =>
+        !q || p.nome.toLowerCase().includes(q) || p.categoria.toLowerCase().includes(q) || (p.fornecedor || "").toLowerCase().includes(q)
+      );
+
+      const el = document.getElementById("stock-list");
+      if (filtered.length === 0) {
+        el.innerHTML = `<p class="text-center text-sm text-zinc-400 py-10">Nenhuma peça encontrada.</p>`;
+        return;
+      }
+
+      el.innerHTML = filtered.map(p => `
+        <div class="bg-white p-3.5 rounded-2xl border border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="${p.imagem}" class="w-12 h-14 object-cover rounded-xl bg-zinc-100 shrink-0" />
+            <div class="min-w-0">
+              <p class="text-xs sm:text-sm font-bold text-zinc-900 truncate">${p.nome}</p>
+              <p class="text-[11px] text-zinc-500">${p.categoria} • ${formatBRL(p.preco)} • ${p.fornecedor || "Sem fornecedor"}</p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between sm:justify-end gap-2">
+            <div class="flex gap-1.5">
+              ${CONFIG_LOJA.tamanhosDisponiveis.map(sz => `
+                <div class="flex flex-col items-center bg-zinc-50 border border-zinc-200 rounded-xl px-1.5 py-1">
+                  <span class="text-[10px] font-bold text-zinc-500">${sz}</span>
+                  <div class="flex items-center gap-1 mt-0.5">
+                    <button onclick="adminAdjStock('${p.id}','${sz}',-1)" class="w-6 h-6 rounded-lg bg-white border text-xs font-bold leading-none active:bg-zinc-100">−</button>
+                    <span class="text-xs font-extrabold w-4 text-center">${p.estoque[sz] || 0}</span>
+                    <button onclick="adminAdjStock('${p.id}','${sz}',1)" class="w-6 h-6 rounded-lg bg-white border text-xs font-bold leading-none active:bg-zinc-100">+</button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+            <button onclick="deleteProduct('${p.id}')" title="Remover peça" class="p-2 text-zinc-400 hover:text-red-600 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function adminAdjStock(id, sz, delta) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      p.estoque[sz] = Math.max(0, (p.estoque[sz] || 0) + delta);
+      saveState(state);
+      renderAdminStock();
+    }
+
+    function deleteProduct(id) {
+      if (!confirm("Remover esta peça do catálogo?")) return;
+      state.products = state.products.filter(x => x.id !== id);
+      saveState(state);
+      renderAdminStock();
+      showToast("Peça removida.");
+    }
+
+    function renderSupplierSelect() {
+      const sel = document.getElementById("np-supplier");
+      sel.innerHTML = state.suppliers.map(s => `<option value="${s}">${s}</option>`).join("");
+    }
+
+    function addNewSupplier() {
+      const name = prompt("Nome do novo fornecedor:");
+      if (!name || !name.trim()) return;
+      const clean = name.trim();
+      if (!state.suppliers.includes(clean)) {
+        state.suppliers.push(clean);
+        saveState(state);
+        renderSupplierSelect();
+      }
+      document.getElementById("np-supplier").value = clean;
+    }
+
+    function saveNewProduct(e) {
+      e.preventDefault();
+      const nome = document.getElementById("np-name").value.trim();
+      const preco = parseFloat(document.getElementById("np-price").value);
+      const categoria = document.getElementById("np-category").value;
+      const fornecedor = document.getElementById("np-supplier").value;
+      const descricao = document.getElementById("np-desc").value.trim();
+      const urlInput = document.getElementById("np-img-url").value.trim();
+      const fileInput = document.getElementById("np-img-file").files[0];
+
+      const estoque = {};
+      CONFIG_LOJA.tamanhosDisponiveis.forEach(sz => {
+        estoque[sz] = Math.max(0, parseInt(document.getElementById(`np-stock-${sz}`).value) || 0);
+      });
+
+      const finalize = (imagem) => {
+        state.products.unshift({
+          id: "p" + Date.now(),
+          nome, preco, categoria, fornecedor, descricao,
+          imagem: imagem || makeMockImage("#e4e4e7", "#27272a", nome.slice(0, 14).toUpperCase()),
+          estoque
+        });
+        saveState(state);
+        e.target.reset();
+        renderAdminStock();
+        switchTab("stock");
+        showToast("Nova peça cadastrada!");
+      };
+
+      if (fileInput) {
+        const reader = new FileReader();
+        reader.onload = () => finalize(reader.result);
+        reader.readAsDataURL(fileInput);
+      } else {
+        finalize(urlInput);
+      }
+    }
+
+    function resetDemoData() {
+      if (!confirm("Restaurar os 6 produtos fictícios iniciais?")) return;
+      localStorage.removeItem(CONFIG_LOJA.storageKey);
+      state = loadState();
+      renderSupplierSelect();
+      renderAdminStock();
+      showToast("Demo restaurada!");
+    }
+
+    init();
+  </script>
+</body>
+</html>
