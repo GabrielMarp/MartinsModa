@@ -11,118 +11,163 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .fade-in { animation: fadeIn 0.2s ease-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .slide-up { animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .shake { animation: shake 0.32s ease-in-out; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
   </style>
 </head>
 <body class="bg-zinc-50 text-zinc-900 min-h-screen flex flex-col">
 
-  <!-- TELA DE LOGIN (PIN) -->
-  <div id="login-screen" class="flex-1 flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-xs rounded-3xl p-6 space-y-5 shadow-xl border border-zinc-200/80 text-center fade-in">
+  <!-- TELA DE LOGIN COM TECLADO NUMÉRICO -->
+  <div id="login-screen" class="flex-1 flex items-center justify-center p-4 bg-zinc-50">
+    <div class="bg-white w-full max-w-xs rounded-3xl p-6 space-y-6 shadow-xl border border-zinc-200/80 text-center fade-in">
       <div class="flex flex-col items-center gap-2">
-        <div id="login-logo" class="w-12 h-12 rounded-2xl flex items-center justify-center font-extrabold text-base overflow-hidden">MM</div>
+        <div id="login-logo" class="w-14 h-14 rounded-2xl flex items-center justify-center font-extrabold text-base overflow-hidden">MM</div>
         <div>
-          <h1 id="login-brand" class="font-bold text-lg"></h1>
-          <p class="text-xs text-zinc-500">Painel de Gestão de Estoque</p>
+          <h1 id="login-brand" class="font-extrabold text-lg tracking-tight"></h1>
+          <p class="text-xs text-zinc-500">Acesso Restrito • Gestão</p>
         </div>
       </div>
 
+      <!-- Bolinhas do PIN -->
       <div class="space-y-2">
-        <input id="pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••"
-          onkeydown="if(event.key==='Enter') checkPin()"
-          class="w-full text-center text-2xl tracking-[0.5em] font-bold py-3 bg-zinc-50 border border-zinc-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-zinc-900" />
-        <p id="pin-error" class="hidden text-xs text-red-500 font-medium">PIN incorreto.</p>
+        <div id="pin-dots" class="flex items-center justify-center gap-3.5 py-1">
+          <span class="w-3.5 h-3.5 rounded-full border-2 border-zinc-300 transition-all"></span>
+          <span class="w-3.5 h-3.5 rounded-full border-2 border-zinc-300 transition-all"></span>
+          <span class="w-3.5 h-3.5 rounded-full border-2 border-zinc-300 transition-all"></span>
+          <span class="w-3.5 h-3.5 rounded-full border-2 border-zinc-300 transition-all"></span>
+        </div>
+        <p id="pin-error" class="h-4 text-xs text-red-500 font-medium opacity-0 transition">PIN incorreto. Tente 1234.</p>
       </div>
 
-      <button onclick="checkPin()" class="w-full py-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-bold transition shadow-sm">
-        Entrar no Painel
-      </button>
+      <!-- Teclado 3x4 -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <button onclick="pressPin('1')" class="h-14 rounded-2xl bg-zinc-50 border border-zinc-200 text-xl font-bold text-zinc-900 active:scale-95 active:bg-zinc-200 transition">1</button>
+        <button onclick="pressPin('2')" class="h-14 rounded-2xl bg-zinc-50 border border-zinc-200 text-xl font-bold text-zinc-900 active:scale-95 active:bg-zinc-200 transition">2</button>
+        <button onclick="pressPin('3')" class="h-14 rounded-2xl bg-zinc-50 border border-zinc-200 text-xl font-bold text-zinc-900 active:scale-95 active:bg-zinc-200 transition">3</button>
+        <button onclick="pressPin('4')" class="h-14 rounded-2xl bg-zinc-50 border border-zinc-200 text-xl font-bold text-zinc-900 active:scale-95 active:bg-zinc-200 transition">4</button>
+        <button onclick="pressPin('5')" class="h-14 rounded-2xl bg-zinc-50 border border-zinc-200 text-xl font-bold text-zinc-900 active:scale-95 active:bg-zinc-200 transition">5</button>
+        <button onclick="pressPin('6')" class="h-14 rounded-2xl bg-zinc-50 border border-zinc-200 text-xl font-bold text-zinc-900 active:scale-95 active:bg-zinc-200 transition">6</button>
+        <button onclick="pressPin('7')" class="h-14 rounded-2xl bg-zinc-50 border border-zinc-200 text-xl font-bold text-zinc-900 active:scale-95 active:bg-zinc-200 transition">7</button>
+        <button onclick="pressPin('8')" class="h-14 rounded-2xl bg-zinc-50 border border-zinc-200 text-xl font-bold text-zinc-900 active:scale-95 active:bg-zinc-200 transition">8</button>
+        <button onclick="pressPin('9')" class="h-14 rounded-2xl bg-zinc-50 border border-zinc-200 text-xl font-bold text-zinc-900 active:scale-95 active:bg-zinc-200 transition">9</button>
+        <button onclick="clearPin()" class="h-14 rounded-2xl bg-white text-xs font-semibold text-zinc-500 active:scale-95 active:bg-zinc-100 transition">Limpar</button>
+        <button onclick="pressPin('0')" class="h-14 rounded-2xl bg-zinc-50 border border-zinc-200 text-xl font-bold text-zinc-900 active:scale-95 active:bg-zinc-200 transition">0</button>
+        <button onclick="backspacePin()" class="h-14 rounded-2xl bg-white text-lg font-bold text-zinc-600 active:scale-95 active:bg-zinc-100 transition">⌫</button>
+      </div>
 
-      <a href="index.html" class="inline-block text-xs text-zinc-500 hover:text-zinc-900 underline underline-offset-2">
-        Voltar para o catálogo
+      <a href="index.html" class="block pt-1 text-xs font-medium text-zinc-500 hover:text-zinc-900 transition">
+        🛍️ É cliente? Acessar o Catálogo →
       </a>
     </div>
   </div>
 
   <!-- PAINEL PRINCIPAL -->
   <div id="admin-app" class="hidden flex-1 flex flex-col fade-in">
-    <header class="sticky top-0 z-30 bg-white border-b border-zinc-200">
-      <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-zinc-200">
+      <div class="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
           <div id="header-logo" class="w-9 h-9 rounded-xl flex items-center justify-center font-extrabold text-xs shrink-0 overflow-hidden">MM</div>
           <div class="min-w-0">
-            <h1 class="font-bold text-sm sm:text-base leading-tight truncate">Gestão de Estoque</h1>
-            <p id="header-brand" class="text-[11px] text-zinc-500 truncate"></p>
+            <h1 id="header-brand" class="font-bold text-sm sm:text-base leading-tight truncate"></h1>
+            <p class="text-[11px] text-zinc-500 truncate">Gestão de Estoque</p>
           </div>
         </div>
 
-        <div class="flex items-center gap-2 shrink-0">
-          <a href="index.html" target="_blank" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-zinc-700 bg-zinc-100 hover:bg-zinc-200 transition">
-            Ver Catálogo ↗
-          </a>
-          <button onclick="resetDemoData()" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 transition">
-            Resetar
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="resetDemoData()" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-red-600 bg-red-50 hover:bg-red-100 transition">
+            Resetar Demo
           </button>
-          <button onclick="logout()" title="Sair" class="p-2 rounded-xl text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+          <button onclick="logout()" title="Bloquear painel" class="p-2 rounded-xl text-zinc-600 bg-zinc-100 hover:bg-zinc-200 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
           </button>
         </div>
-      </div>
-
-      <!-- Abas -->
-      <div class="max-w-4xl mx-auto px-4 flex gap-6 text-sm font-medium border-t border-zinc-100">
-        <button onclick="switchTab('stock')" id="tab-stock" class="py-3 border-b-2 border-zinc-900 text-zinc-900">Estoque Rápido</button>
-        <button onclick="switchTab('new')" id="tab-new" class="py-3 border-b-2 border-transparent text-zinc-500 hover:text-zinc-800">+ Nova Peça</button>
       </div>
     </header>
 
-    <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-5 space-y-5">
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-4 pb-24">
 
-      <!-- RESUMO RÁPIDO -->
-      <section class="grid grid-cols-3 gap-2.5 sm:gap-4">
-        <div class="bg-white p-3.5 rounded-2xl border border-zinc-200/80">
-          <p class="text-[11px] text-zinc-500 font-medium">Unidades totais</p>
-          <p id="kpi-total" class="text-xl sm:text-2xl font-extrabold text-zinc-900 mt-0.5">0</p>
-        </div>
-        <div class="bg-white p-3.5 rounded-2xl border border-zinc-200/80">
-          <p class="text-[11px] text-amber-600 font-medium">Última peça</p>
-          <p id="kpi-low" class="text-xl sm:text-2xl font-extrabold text-amber-600 mt-0.5">0</p>
-        </div>
-        <div class="bg-white p-3.5 rounded-2xl border border-zinc-200/80">
-          <p class="text-[11px] text-red-600 font-medium">Esgotadas</p>
-          <p id="kpi-out" class="text-xl sm:text-2xl font-extrabold text-red-600 mt-0.5">0</p>
-        </div>
-      </section>
+      <!-- ABA 1: ESTOQUE -->
+      <section id="panel-stock" class="space-y-4 fade-in">
 
-      <!-- ABA ESTOQUE -->
-      <section id="panel-stock" class="space-y-3">
-        <div class="relative">
-          <svg class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-          <input id="admin-search" type="text" placeholder="Filtrar por nome, categoria ou fornecedor..." oninput="renderAdminStock()"
-            class="w-full pl-10 pr-4 py-2.5 bg-white border border-zinc-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/15" />
+        <!-- Card Controle do Catálogo -->
+        <div class="bg-zinc-900 text-white p-4 rounded-2xl shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold tracking-wide">🛍️ Catálogo dos Clientes</p>
+              <p id="catalog-visible-count" class="text-[11px] text-zinc-400 mt-0.5">0 peças visíveis agora</p>
+            </div>
+            <button id="toggle-all-btn" onclick="toggleAllVisibility()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold transition">
+              Ocultar todas
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="copyCatalogLink()" class="py-2 rounded-xl bg-white text-zinc-900 text-xs font-bold hover:bg-zinc-100 transition active:scale-[0.98]">
+              Copiar Link
+            </button>
+            <a href="index.html" target="_blank" class="py-2 rounded-xl bg-white/15 text-white text-xs font-bold text-center hover:bg-white/25 transition active:scale-[0.98]">
+              Abrir Catálogo ↗
+            </a>
+          </div>
         </div>
+
+        <!-- Busca + Filtro de Tamanho -->
+        <div class="space-y-2.5">
+          <div class="relative">
+            <svg class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input id="admin-search" type="text" placeholder="Buscar peça, modelagem ou fornecedor..." oninput="renderAdminStock()"
+              class="w-full pl-10 pr-4 py-2.5 bg-white border border-zinc-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/15" />
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="admin-size-filters"></div>
+            <button id="admin-clear-filters" onclick="clearAdminFilters()" class="hidden text-xs font-semibold text-zinc-700 underline shrink-0">Limpar</button>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-zinc-500">Toque em qualquer tamanho para <strong>registrar venda</strong> ou <strong>repor estoque</strong>.</p>
+
+        <!-- Lista de Peças -->
         <div id="stock-list" class="space-y-3"></div>
       </section>
 
-      <!-- ABA NOVA PEÇA -->
-      <section id="panel-new" class="hidden">
+      <!-- ABA 2: NOVA PEÇA -->
+      <section id="panel-new" class="hidden space-y-4 fade-in">
+        <div class="px-1">
+          <h2 class="font-bold text-lg">Cadastrar Nova Peça</h2>
+          <p class="text-xs text-zinc-500">Adicione manualmente um item ao catálogo e ao estoque.</p>
+        </div>
+
         <form onsubmit="saveNewProduct(event)" class="bg-white p-5 rounded-2xl border border-zinc-200 space-y-4">
-          <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-semibold text-zinc-700">Nome da peça *</label>
+            <input id="np-name" required type="text" placeholder="Ex: Camiseta Oversized Preta" class="mt-1 w-full px-3 py-2.5 border border-zinc-200 rounded-xl text-sm" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="text-xs font-semibold text-zinc-700">Nome da peça *</label>
-              <input id="np-name" required type="text" placeholder="Ex: Camiseta Oversized Preta" class="mt-1 w-full px-3 py-2 border border-zinc-200 rounded-xl text-sm" />
+              <label class="text-xs font-semibold text-zinc-700">Preço Venda (R$) *</label>
+              <input id="np-price" required type="number" step="0.01" min="0" placeholder="89.90" class="mt-1 w-full px-3 py-2.5 border border-zinc-200 rounded-xl text-sm" />
             </div>
             <div>
-              <label class="text-xs font-semibold text-zinc-700">Preço (R$) *</label>
-              <input id="np-price" required type="number" step="0.01" min="0" placeholder="89.90" class="mt-1 w-full px-3 py-2 border border-zinc-200 rounded-xl text-sm" />
+              <label class="text-xs font-semibold text-zinc-700">Custo (R$)</label>
+              <input id="np-cost" type="number" step="0.01" min="0" placeholder="42.00" class="mt-1 w-full px-3 py-2.5 border border-zinc-200 rounded-xl text-sm" />
             </div>
           </div>
 
           <div class="grid sm:grid-cols-2 gap-3">
             <div>
               <label class="text-xs font-semibold text-zinc-700">Modelagem / Categoria *</label>
-              <select id="np-category" class="mt-1 w-full px-3 py-2 border border-zinc-200 rounded-xl text-sm bg-white">
+              <select id="np-category" class="mt-1 w-full px-3 py-2.5 border border-zinc-200 rounded-xl text-sm bg-white">
                 <option value="Tradicional">Tradicional</option>
                 <option value="Oversized">Oversized</option>
                 <option value="Polo">Polo</option>
@@ -132,8 +177,8 @@
             <div>
               <label class="text-xs font-semibold text-zinc-700">Fornecedor</label>
               <div class="mt-1 flex gap-1.5">
-                <select id="np-supplier" class="flex-1 px-3 py-2 border border-zinc-200 rounded-xl text-sm bg-white"></select>
-                <button type="button" onclick="addNewSupplier()" title="Cadastrar fornecedor" class="px-3 py-2 bg-zinc-900 text-white rounded-xl text-sm font-bold">+</button>
+                <select id="np-supplier" class="flex-1 px-3 py-2.5 border border-zinc-200 rounded-xl text-sm bg-white"></select>
+                <button type="button" onclick="addNewSupplier()" title="Cadastrar fornecedor" class="px-3.5 bg-zinc-900 text-white rounded-xl text-sm font-bold">+</button>
               </div>
             </div>
           </div>
@@ -154,141 +199,543 @@
           <div>
             <label class="text-xs font-semibold text-zinc-700 block mb-2">Estoque inicial por tamanho</label>
             <div class="grid grid-cols-4 gap-2">
-              <div><span class="text-[11px] text-zinc-500">P</span><input id="np-stock-P" type="number" min="0" value="2" class="w-full px-2.5 py-1.5 border border-zinc-200 rounded-xl text-sm text-center" /></div>
-              <div><span class="text-[11px] text-zinc-500">M</span><input id="np-stock-M" type="number" min="0" value="3" class="w-full px-2.5 py-1.5 border border-zinc-200 rounded-xl text-sm text-center" /></div>
-              <div><span class="text-[11px] text-zinc-500">G</span><input id="np-stock-G" type="number" min="0" value="2" class="w-full px-2.5 py-1.5 border border-zinc-200 rounded-xl text-sm text-center" /></div>
-              <div><span class="text-[11px] text-zinc-500">GG</span><input id="np-stock-GG" type="number" min="0" value="1" class="w-full px-2.5 py-1.5 border border-zinc-200 rounded-xl text-sm text-center" /></div>
+              <div><span class="text-[11px] text-zinc-500">P</span><input id="np-stock-P" type="number" min="0" value="2" class="w-full px-2.5 py-2 border border-zinc-200 rounded-xl text-sm text-center font-bold" /></div>
+              <div><span class="text-[11px] text-zinc-500">M</span><input id="np-stock-M" type="number" min="0" value="3" class="w-full px-2.5 py-2 border border-zinc-200 rounded-xl text-sm text-center font-bold" /></div>
+              <div><span class="text-[11px] text-zinc-500">G</span><input id="np-stock-G" type="number" min="0" value="2" class="w-full px-2.5 py-2 border border-zinc-200 rounded-xl text-sm text-center font-bold" /></div>
+              <div><span class="text-[11px] text-zinc-500">GG</span><input id="np-stock-GG" type="number" min="0" value="1" class="w-full px-2.5 py-2 border border-zinc-200 rounded-xl text-sm text-center font-bold" /></div>
             </div>
           </div>
 
-          <button type="submit" class="w-full py-3 bg-zinc-900 hover:bg-zinc-800 text-white font-bold text-sm rounded-2xl transition">
-            Salvar Peça no Catálogo
+          <button type="submit" class="w-full py-3.5 bg-zinc-900 hover:bg-zinc-800 text-white font-bold text-sm rounded-2xl transition shadow-sm">
+            Adicionar ao Estoque
           </button>
         </form>
       </section>
+
+      <!-- ABA 3: RESUMO FINANCEIRO -->
+      <section id="panel-summary" class="hidden space-y-5 fade-in">
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-white p-4 rounded-2xl border border-zinc-200 space-y-1">
+            <p class="text-xs font-medium text-zinc-500">Vendas no Mês</p>
+            <p id="sum-sales-val" class="text-xl sm:text-2xl font-extrabold text-emerald-600">R$ 0,00</p>
+            <p id="sum-sales-sub" class="text-[11px] text-zinc-500">0 peças • Lucro: R$ 0,00</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-zinc-200 space-y-1">
+            <p class="text-xs font-medium text-zinc-500">Estoque Atual</p>
+            <p id="sum-stock-val" class="text-xl sm:text-2xl font-extrabold text-zinc-900">R$ 0,00</p>
+            <p id="sum-stock-sub" class="text-[11px] text-zinc-500">Custo: R$ 0,00</p>
+          </div>
+        </div>
+
+        <!-- Formas de pagamento -->
+        <div class="bg-white p-4 rounded-2xl border border-zinc-200 space-y-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-500">Por forma de pagamento</h3>
+          <div id="sum-payments" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        </div>
+
+        <!-- Histórico -->
+        <div class="space-y-2.5">
+          <h2 class="font-bold text-base px-1">Últimas Movimentações</h2>
+          <div id="movements-list" class="space-y-2"></div>
+        </div>
+      </section>
     </main>
+
+    <!-- BARRA DE NAVEGAÇÃO INFERIOR FIXA -->
+    <nav class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-zinc-200">
+      <div class="max-w-3xl mx-auto grid grid-cols-3 h-16">
+        <button onclick="switchTab('stock')" id="nav-stock" class="flex flex-col items-center justify-center gap-0.5 text-zinc-900 font-bold">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M20.38 3.46L16 2a4 4 0 01-8 0L3.62 3.46a2 2 0 00-1.34 2.23l.58 3.47a1 1 0 00.99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 002-2V10h2.15a1 1 0 00.99-.84l.58-3.47a2 2 0 00-1.34-2.23z"/></svg>
+          <span class="text-[11px]">Estoque</span>
+        </button>
+        <button onclick="switchTab('new')" id="nav-new" class="flex flex-col items-center justify-center gap-0.5 text-zinc-400 font-medium">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+          <span class="text-[11px]">Nova Peça</span>
+        </button>
+        <button onclick="switchTab('summary')" id="nav-summary" class="flex flex-col items-center justify-center gap-0.5 text-zinc-400 font-medium">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+          <span class="text-[11px]">Resumo</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- MODAL: REGISTRAR VENDA / REPOR ESTOQUE -->
+  <div id="mov-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4" onclick="if(event.target.id==='mov-modal') closeMovModal()">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl slide-up">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <img id="mm-img" src="" class="w-12 h-14 rounded-xl object-cover bg-zinc-100 shrink-0" />
+          <div class="min-w-0">
+            <h3 id="mm-title" class="font-bold text-sm text-zinc-900 truncate"></h3>
+            <p id="mm-sub" class="text-xs text-zinc-500 mt-0.5"></p>
+          </div>
+        </div>
+        <button onclick="closeMovModal()" class="p-1.5 rounded-xl hover:bg-zinc-100 text-zinc-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Tipo -->
+      <div class="grid grid-cols-2 gap-1.5 bg-zinc-100 p-1 rounded-2xl">
+        <button onclick="setMovType('venda')" id="mm-type-venda" class="py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-xs transition">
+          Registrar Venda (−)
+        </button>
+        <button onclick="setMovType('reposicao')" id="mm-type-reposicao" class="py-2 rounded-xl text-xs font-bold text-zinc-600 transition">
+          Repor Estoque (+)
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs font-semibold text-zinc-700">Quantidade</label>
+          <div class="mt-1 flex items-center justify-between bg-zinc-50 border border-zinc-200 rounded-xl p-1">
+            <button onclick="adjMovQty(-1)" class="w-8 h-8 rounded-lg bg-white border text-sm font-bold">−</button>
+            <span id="mm-qty" class="text-sm font-extrabold">1</span>
+            <button onclick="adjMovQty(1)" class="w-8 h-8 rounded-lg bg-white border text-sm font-bold">+</button>
+          </div>
+        </div>
+        <div>
+          <label id="mm-val-label" class="text-xs font-semibold text-zinc-700">Valor unitário (R$)</label>
+          <input id="mm-val" type="number" step="0.01" min="0" oninput="updateMovBtn()"
+            class="mt-1 w-full px-3 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-sm font-bold" />
+        </div>
+      </div>
+
+      <!-- Campos exclusivos de venda -->
+      <div id="mm-sale-fields" class="space-y-3">
+        <div>
+          <label class="text-xs font-semibold text-zinc-700 block mb-1.5">Forma de pagamento</label>
+          <div class="grid grid-cols-4 gap-1.5" id="mm-payments"></div>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-zinc-700">Cliente (opcional)</label>
+          <input id="mm-client" type="text" placeholder="Nome do cliente" class="mt-1 w-full px-3 py-2.5 bg-zinc-50 border border-zinc-200 rounded-xl text-sm" />
+        </div>
+      </div>
+
+      <button id="mm-confirm-btn" onclick="confirmMovement()" class="w-full py-3.5 rounded-2xl text-white font-bold text-sm transition shadow-sm">
+        Confirmar Venda
+      </button>
+    </div>
   </div>
 
   <!-- TOAST -->
-  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-zinc-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg"></div>
+  <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-zinc-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg"></div>
 
   <script src="config.js"></script>
   <script>
     let state = loadState();
     const SESSION_KEY = CONFIG_LOJA.storageKey + "_auth";
+    let pinBuffer = "";
+    let adminSizes = new Set();
+
+    // Estado do modal de movimentação
+    let movProduct = null;
+    let movSize = null;
+    let movType = "venda";
+    let movQty = 1;
+    let movPayment = "Pix";
+    const PAYMENT_METHODS = ["Pix", "Cartão", "Dinheiro", "Promo"];
 
     function init() {
       document.title = `Estoque — ${CONFIG_LOJA.nome}`;
       applyBrandLogo("login-logo");
       applyBrandLogo("header-logo");
       document.getElementById("login-brand").textContent = CONFIG_LOJA.nome;
-      document.getElementById("header-brand").textContent = `${CONFIG_LOJA.nome} • Demo`;
+      document.getElementById("header-brand").textContent = CONFIG_LOJA.nome;
 
       if (sessionStorage.getItem(SESSION_KEY) === "ok") {
         showPanel();
-      } else {
-        setTimeout(() => document.getElementById("pin-input").focus(), 100);
       }
     }
 
-    function checkPin() {
-      const val = document.getElementById("pin-input").value.trim();
-      if (val === CONFIG_LOJA.pinAdmin) {
-        sessionStorage.setItem(SESSION_KEY, "ok");
-        document.getElementById("pin-error").classList.add("hidden");
-        showPanel();
-      } else {
-        document.getElementById("pin-error").classList.remove("hidden");
+    // Suporte ao teclado físico na tela de PIN
+    document.addEventListener("keydown", (e) => {
+      if (document.getElementById("login-screen").classList.contains("hidden")) return;
+      if (e.key >= "0" && e.key <= "9") pressPin(e.key);
+      else if (e.key === "Backspace") backspacePin();
+      else if (e.key === "Escape") clearPin();
+    });
+
+    function updatePinDots() {
+      const dots = document.querySelectorAll("#pin-dots span");
+      dots.forEach((d, i) => {
+        if (i < pinBuffer.length) {
+          d.className = "w-3.5 h-3.5 rounded-full bg-zinc-900 border-2 border-zinc-900 scale-110 transition-all";
+        } else {
+          d.className = "w-3.5 h-3.5 rounded-full border-2 border-zinc-300 transition-all";
+        }
+      });
+    }
+
+    function pressPin(digit) {
+      if (pinBuffer.length >= 4) return;
+      pinBuffer += digit;
+      document.getElementById("pin-error").classList.add("opacity-0");
+      updatePinDots();
+
+      if (pinBuffer.length === 4) {
+        setTimeout(() => {
+          if (pinBuffer === CONFIG_LOJA.pinAdmin) {
+            sessionStorage.setItem(SESSION_KEY, "ok");
+            pinBuffer = "";
+            updatePinDots();
+            showPanel();
+          } else {
+            const dotsWrap = document.getElementById("pin-dots");
+            dotsWrap.classList.add("shake");
+            document.getElementById("pin-error").classList.remove("opacity-0");
+            setTimeout(() => {
+              dotsWrap.classList.remove("shake");
+              pinBuffer = "";
+              updatePinDots();
+            }, 380);
+          }
+        }, 120);
       }
+    }
+
+    function backspacePin() {
+      pinBuffer = pinBuffer.slice(0, -1);
+      updatePinDots();
+    }
+
+    function clearPin() {
+      pinBuffer = "";
+      document.getElementById("pin-error").classList.add("opacity-0");
+      updatePinDots();
     }
 
     function showPanel() {
       document.getElementById("login-screen").classList.add("hidden");
       document.getElementById("admin-app").classList.remove("hidden");
       renderSupplierSelect();
+      renderAdminSizeFilters();
       renderAdminStock();
+      renderSummary();
     }
 
     function logout() {
       sessionStorage.removeItem(SESSION_KEY);
-      document.getElementById("pin-input").value = "";
       document.getElementById("admin-app").classList.add("hidden");
       document.getElementById("login-screen").classList.remove("hidden");
-      document.getElementById("pin-input").focus();
+      clearPin();
     }
 
     function switchTab(tab) {
-      const isStock = tab === "stock";
-      document.getElementById("panel-stock").classList.toggle("hidden", !isStock);
-      document.getElementById("panel-new").classList.toggle("hidden", isStock);
-      document.getElementById("tab-stock").className = `py-3 border-b-2 ${isStock ? "border-zinc-900 text-zinc-900" : "border-transparent text-zinc-500"}`;
-      document.getElementById("tab-new").className = `py-3 border-b-2 ${!isStock ? "border-zinc-900 text-zinc-900" : "border-transparent text-zinc-500"}`;
-    }
-
-    function updateKPIs() {
-      let total = 0, low = 0, out = 0;
-      state.products.forEach(p => {
-        const sum = Object.values(p.estoque).reduce((a, b) => a + b, 0);
-        total += sum;
-        if (sum === 0) out++;
-        else if (sum === 1) low++;
+      ["stock", "new", "summary"].forEach(t => {
+        document.getElementById(`panel-${t}`).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById(`nav-${t}`);
+        btn.className = `flex flex-col items-center justify-center gap-0.5 transition ${
+          t === tab ? "text-zinc-900 font-bold" : "text-zinc-400 font-medium"
+        }`;
       });
-      document.getElementById("kpi-total").textContent = total;
-      document.getElementById("kpi-low").textContent = low;
-      document.getElementById("kpi-out").textContent = out;
+      if (tab === "summary") renderSummary();
+      if (tab === "stock") renderAdminStock();
     }
 
-    function renderAdminStock() {
-      updateKPIs();
-      const q = document.getElementById("admin-search").value.trim().toLowerCase();
-      const filtered = state.products.filter(p =>
-        !q || p.nome.toLowerCase().includes(q) || p.categoria.toLowerCase().includes(q) || (p.fornecedor || "").toLowerCase().includes(q)
-      );
-
-      const el = document.getElementById("stock-list");
-      if (filtered.length === 0) {
-        el.innerHTML = `<p class="text-center text-sm text-zinc-400 py-10">Nenhuma peça encontrada.</p>`;
-        return;
-      }
-
-      el.innerHTML = filtered.map(p => `
-        <div class="bg-white p-3.5 rounded-2xl border border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex items-center gap-3 min-w-0">
-            <img src="${p.imagem}" class="w-12 h-14 object-cover rounded-xl bg-zinc-100 shrink-0" />
-            <div class="min-w-0">
-              <p class="text-xs sm:text-sm font-bold text-zinc-900 truncate">${p.nome}</p>
-              <p class="text-[11px] text-zinc-500">${p.categoria} • ${formatBRL(p.preco)} • ${p.fornecedor || "Sem fornecedor"}</p>
-            </div>
-          </div>
-          <div class="flex items-center justify-between sm:justify-end gap-2">
-            <div class="flex gap-1.5">
-              ${CONFIG_LOJA.tamanhosDisponiveis.map(sz => `
-                <div class="flex flex-col items-center bg-zinc-50 border border-zinc-200 rounded-xl px-1.5 py-1">
-                  <span class="text-[10px] font-bold text-zinc-500">${sz}</span>
-                  <div class="flex items-center gap-1 mt-0.5">
-                    <button onclick="adminAdjStock('${p.id}','${sz}',-1)" class="w-6 h-6 rounded-lg bg-white border text-xs font-bold leading-none active:bg-zinc-100">−</button>
-                    <span class="text-xs font-extrabold w-4 text-center">${p.estoque[sz] || 0}</span>
-                    <button onclick="adminAdjStock('${p.id}','${sz}',1)" class="w-6 h-6 rounded-lg bg-white border text-xs font-bold leading-none active:bg-zinc-100">+</button>
-                  </div>
-                </div>
-              `).join("")}
-            </div>
-            <button onclick="deleteProduct('${p.id}')" title="Remover peça" class="p-2 text-zinc-400 hover:text-red-600 transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-            </button>
-          </div>
-        </div>
-      `).join("");
+    // CONTROLE DO CATÁLOGO
+    function updateCatalogCard() {
+      const visible = state.products.filter(p => p.visivel !== false).length;
+      document.getElementById("catalog-visible-count").textContent = `${visible} ${visible === 1 ? "peça visível" : "peças visíveis"} agora`;
+      document.getElementById("toggle-all-btn").textContent = visible > 0 ? "Ocultar todas" : "Mostrar todas";
     }
 
-    function adminAdjStock(id, sz, delta) {
+    function toggleAllVisibility() {
+      const hasVisible = state.products.some(p => p.visivel !== false);
+      state.products.forEach(p => p.visivel = !hasVisible);
+      saveState(state);
+      renderAdminStock();
+      showToast(hasVisible ? "Todas as peças ocultadas do catálogo." : "Todas as peças visíveis no catálogo.");
+    }
+
+    function toggleProductVisibility(id) {
       const p = state.products.find(x => x.id === id);
       if (!p) return;
-      p.estoque[sz] = Math.max(0, (p.estoque[sz] || 0) + delta);
+      p.visivel = p.visivel === false ? true : false;
       saveState(state);
+      renderAdminStock();
+      showToast(p.visivel ? "Peça visível no catálogo." : "Peça ocultada do catálogo.");
+    }
+
+    function copyCatalogLink() {
+      const url = new URL("index.html", window.location.href).href;
+      navigator.clipboard.writeText(url).then(() => showToast("Link do catálogo copiado!"));
+    }
+
+    // FILTROS DE TAMANHO
+    function renderAdminSizeFilters() {
+      const el = document.getElementById("admin-size-filters");
+      el.innerHTML = `<span class="text-xs text-zinc-400 font-medium mr-1">Tam:</span>` +
+        CONFIG_LOJA.tamanhosDisponiveis.map(sz => {
+          const active = adminSizes.has(sz);
+          return `<button onclick="toggleAdminSize('${sz}')" class="w-9 h-8 rounded-lg text-xs font-bold border transition ${
+            active ? "bg-zinc-900 text-white border-zinc-900" : "bg-white text-zinc-600 border-zinc-200"
+          }">${sz}</button>`;
+        }).join("");
+    }
+
+    function toggleAdminSize(sz) {
+      if (adminSizes.has(sz)) adminSizes.delete(sz);
+      else adminSizes.add(sz);
+      renderAdminSizeFilters();
       renderAdminStock();
     }
 
+    function clearAdminFilters() {
+      adminSizes.clear();
+      document.getElementById("admin-search").value = "";
+      renderAdminSizeFilters();
+      renderAdminStock();
+    }
+
+    // LISTA DE ESTOQUE
+    function renderAdminStock() {
+      updateCatalogCard();
+      const q = document.getElementById("admin-search").value.trim().toLowerCase();
+      document.getElementById("admin-clear-filters").classList.toggle("hidden", !q && adminSizes.size === 0);
+
+      const filtered = state.products.filter(p => {
+        const matchText = !q || p.nome.toLowerCase().includes(q) || p.categoria.toLowerCase().includes(q) || (p.fornecedor || "").toLowerCase().includes(q);
+        const matchSize = adminSizes.size === 0 || [...adminSizes].some(sz => (p.estoque[sz] || 0) > 0);
+        return matchText && matchSize;
+      });
+
+      const el = document.getElementById("stock-list");
+      if (filtered.length === 0) {
+        el.innerHTML = `<p class="text-center text-sm text-zinc-400 py-12">Nenhuma peça encontrada.</p>`;
+        return;
+      }
+
+      el.innerHTML = filtered.map(p => {
+        const isVisible = p.visivel !== false;
+        return `
+          <div class="bg-white p-3.5 rounded-2xl border border-zinc-200 space-y-3 ${!isVisible ? "opacity-60" : ""}">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <img src="${p.imagem}" class="w-12 h-14 object-cover rounded-xl bg-zinc-100 shrink-0" />
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <p class="text-xs sm:text-sm font-bold text-zinc-900 truncate">${p.nome}</p>
+                    ${!isVisible ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-zinc-200 text-zinc-600 shrink-0">Oculta</span>` : ""}
+                  </div>
+                  <p class="text-[11px] text-zinc-500 mt-0.5">${p.categoria} • ${p.fornecedor || "Sem fornecedor"}</p>
+                  <p class="text-xs font-extrabold text-zinc-900 mt-0.5">${formatBRL(p.preco)} <span class="font-normal text-zinc-400 text-[11px]">(custo ${formatBRL(p.custo)})</span></p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="toggleProductVisibility('${p.id}')" title="${isVisible ? "Ocultar do catálogo" : "Mostrar no catálogo"}" class="p-2 rounded-xl hover:bg-zinc-100 text-zinc-500">
+                  ${isVisible
+                    ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`
+                    : `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24M1 1l22 22"/></svg>`
+                  }
+                </button>
+                <button onclick="deleteProduct('${p.id}')" title="Remover peça" class="p-2 rounded-xl hover:bg-red-50 text-zinc-400 hover:text-red-600">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-4 gap-2">
+              ${CONFIG_LOJA.tamanhosDisponiveis.map(sz => {
+                const qty = p.estoque[sz] || 0;
+                const tone = qty === 0
+                  ? "bg-zinc-50 border-zinc-200 text-zinc-400"
+                  : qty === 1
+                    ? "bg-amber-50 border-amber-300 text-amber-800"
+                    : "bg-emerald-50/70 border-emerald-200 text-emerald-900";
+                return `
+                  <button onclick="openMovModal('${p.id}','${sz}')" class="py-2 rounded-xl border ${tone} flex flex-col items-center justify-center active:scale-95 transition">
+                    <span class="text-[10px] font-bold opacity-75">${sz}</span>
+                    <span class="text-sm font-extrabold leading-tight">${qty}</span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // MODAL DE VENDA / REPOSIÇÃO
+    function openMovModal(productId, size) {
+      const p = state.products.find(x => x.id === productId);
+      if (!p) return;
+      movProduct = p;
+      movSize = size;
+      movQty = 1;
+      movPayment = "Pix";
+
+      document.getElementById("mm-img").src = p.imagem;
+      document.getElementById("mm-title").textContent = p.nome;
+      document.getElementById("mm-sub").textContent = `Tamanho ${size} • Em estoque: ${p.estoque[size] || 0}`;
+      document.getElementById("mm-client").value = "";
+
+      const hasStock = (p.estoque[size] || 0) > 0;
+      setMovType(hasStock ? "venda" : "reposicao");
+      document.getElementById("mov-modal").classList.remove("hidden");
+    }
+
+    function closeMovModal() {
+      document.getElementById("mov-modal").classList.add("hidden");
+    }
+
+    function setMovType(type) {
+      movType = type;
+      movQty = 1;
+      const isSale = type === "venda";
+      document.getElementById("mm-type-venda").className = `py-2 rounded-xl text-xs font-bold transition ${isSale ? "bg-emerald-600 text-white shadow-xs" : "text-zinc-600"}`;
+      document.getElementById("mm-type-reposicao").className = `py-2 rounded-xl text-xs font-bold transition ${!isSale ? "bg-zinc-900 text-white shadow-xs" : "text-zinc-600"}`;
+      document.getElementById("mm-sale-fields").classList.toggle("hidden", !isSale);
+      document.getElementById("mm-val-label").textContent = isSale ? "Valor unitário (R$)" : "Custo unitário (R$)";
+      document.getElementById("mm-val").value = (isSale ? movProduct.preco : (movProduct.custo || 0)).toFixed(2);
+      renderPaymentButtons();
+      updateMovBtn();
+    }
+
+    function renderPaymentButtons() {
+      const el = document.getElementById("mm-payments");
+      el.innerHTML = PAYMENT_METHODS.map(pm => {
+        const active = pm === movPayment;
+        return `<button type="button" onclick="selectPayment('${pm}')" class="py-2 rounded-xl text-xs font-bold border transition ${
+          active ? "bg-zinc-900 text-white border-zinc-900" : "bg-white text-zinc-600 border-zinc-200"
+        }">${pm}</button>`;
+      }).join("");
+    }
+
+    function selectPayment(pm) {
+      movPayment = pm;
+      renderPaymentButtons();
+    }
+
+    function adjMovQty(delta) {
+      const max = movType === "venda" ? (movProduct.estoque[movSize] || 0) : 999;
+      const next = movQty + delta;
+      if (next < 1) return;
+      if (next > max) {
+        showToast("Estoque insuficiente.");
+        return;
+      }
+      movQty = next;
+      updateMovBtn();
+    }
+
+    function updateMovBtn() {
+      document.getElementById("mm-qty").textContent = movQty;
+      const unit = parseFloat(document.getElementById("mm-val").value) || 0;
+      const total = unit * movQty;
+      const btn = document.getElementById("mm-confirm-btn");
+      if (movType === "venda") {
+        const avail = movProduct.estoque[movSize] || 0;
+        btn.disabled = avail === 0;
+        btn.className = "w-full py-3.5 rounded-2xl text-white font-bold text-sm transition shadow-sm bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40";
+        btn.textContent = avail === 0 ? "Sem estoque para vender" : `Confirmar Venda • ${formatBRL(total)}`;
+      } else {
+        btn.disabled = false;
+        btn.className = "w-full py-3.5 rounded-2xl text-white font-bold text-sm transition shadow-sm bg-zinc-900 hover:bg-zinc-800";
+        btn.textContent = `Confirmar Reposição (+${movQty})`;
+      }
+    }
+
+    function confirmMovement() {
+      const unit = parseFloat(document.getElementById("mm-val").value) || 0;
+      const current = movProduct.estoque[movSize] || 0;
+
+      if (movType === "venda") {
+        if (movQty > current) return showToast("Estoque insuficiente.");
+        movProduct.estoque[movSize] = current - movQty;
+      } else {
+        movProduct.estoque[movSize] = current + movQty;
+      }
+
+      state.movimentacoes.unshift({
+        id: "m" + Date.now(),
+        tipo: movType,
+        produtoNome: movProduct.nome,
+        tamanho: movSize,
+        quantidade: movQty,
+        valorUnitario: unit,
+        custoUnitario: movProduct.custo || 0,
+        pagamento: movType === "venda" ? movPayment : null,
+        cliente: movType === "venda" ? document.getElementById("mm-client").value.trim() : "",
+        data: new Date().toISOString()
+      });
+
+      saveState(state);
+      closeMovModal();
+      renderAdminStock();
+      showToast(movType === "venda" ? "Venda registrada!" : "Estoque atualizado!");
+    }
+
+    // RESUMO FINANCEIRO
+    function renderSummary() {
+      let salesTotal = 0, salesQty = 0, salesProfit = 0;
+      const payTotals = { Pix: 0, Cartão: 0, Dinheiro: 0, Promo: 0 };
+
+      state.movimentacoes.forEach(m => {
+        if (m.tipo === "venda") {
+          const sub = m.valorUnitario * m.quantidade;
+          salesTotal += sub;
+          salesQty += m.quantidade;
+          salesProfit += (m.valorUnitario - (m.custoUnitario || 0)) * m.quantidade;
+          if (payTotals[m.pagamento] !== undefined) payTotals[m.pagamento] += sub;
+        }
+      });
+
+      let stockSale = 0, stockCost = 0, stockUnits = 0;
+      state.products.forEach(p => {
+        const sum = Object.values(p.estoque).reduce((a, b) => a + b, 0);
+        stockUnits += sum;
+        stockSale += sum * (p.preco || 0);
+        stockCost += sum * (p.custo || 0);
+      });
+
+      document.getElementById("sum-sales-val").textContent = formatBRL(salesTotal);
+      document.getElementById("sum-sales-sub").textContent = `${salesQty} ${salesQty === 1 ? "peça" : "peças"} • Lucro: ${formatBRL(salesProfit)}`;
+      document.getElementById("sum-stock-val").textContent = formatBRL(stockSale);
+      document.getElementById("sum-stock-sub").textContent = `Custo: ${formatBRL(stockCost)} • ${stockUnits} un.`;
+
+      document.getElementById("sum-payments").innerHTML = PAYMENT_METHODS.map(pm => `
+        <div class="bg-zinc-50 border border-zinc-100 rounded-xl p-2.5">
+          <p class="text-[10px] font-semibold text-zinc-500">${pm}</p>
+          <p class="text-xs font-extrabold text-zinc-900 mt-0.5">${formatBRL(payTotals[pm])}</p>
+        </div>
+      `).join("");
+
+      const list = document.getElementById("movements-list");
+      if (state.movimentacoes.length === 0) {
+        list.innerHTML = `<p class="text-center text-sm text-zinc-400 py-8">Nenhuma movimentação ainda.</p>`;
+        return;
+      }
+
+      list.innerHTML = state.movimentacoes.slice(0, 20).map(m => {
+        const isSale = m.tipo === "venda";
+        const dt = new Date(m.data);
+        const dtStr = dt.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) + " " + dt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+        return `
+          <div class="bg-white p-3.5 rounded-2xl border border-zinc-200 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isSale ? "bg-emerald-100 text-emerald-700" : "bg-zinc-100 text-zinc-700"}">
+                  ${isSale ? "Venda" : "Reposição"}
+                </span>
+                ${isSale && m.pagamento ? `<span class="text-[10px] font-semibold text-zinc-500">${m.pagamento}</span>` : ""}
+                <span class="text-[10px] text-zinc-400">• ${dtStr}</span>
+              </div>
+              <p class="text-xs font-bold text-zinc-900 truncate mt-1">${m.quantidade}x ${m.produtoNome} (${m.tamanho})</p>
+              ${m.cliente ? `<p class="text-[11px] text-zinc-500">Cliente: ${m.cliente}</p>` : ""}
+            </div>
+            <p class="text-xs sm:text-sm font-extrabold shrink-0 ${isSale ? "text-emerald-600" : "text-zinc-600"}">
+              ${isSale ? "+" : "−"}${formatBRL(m.valorUnitario * m.quantidade)}
+            </p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // CADASTRO E EXCLUSÃO
     function deleteProduct(id) {
       if (!confirm("Remover esta peça do catálogo?")) return;
       state.products = state.products.filter(x => x.id !== id);
@@ -318,6 +765,7 @@
       e.preventDefault();
       const nome = document.getElementById("np-name").value.trim();
       const preco = parseFloat(document.getElementById("np-price").value);
+      const custo = parseFloat(document.getElementById("np-cost").value) || 0;
       const categoria = document.getElementById("np-category").value;
       const fornecedor = document.getElementById("np-supplier").value;
       const descricao = document.getElementById("np-desc").value.trim();
@@ -332,13 +780,12 @@
       const finalize = (imagem) => {
         state.products.unshift({
           id: "p" + Date.now(),
-          nome, preco, categoria, fornecedor, descricao,
+          nome, preco, custo, visivel: true, categoria, fornecedor, descricao,
           imagem: imagem || makeMockImage("#e4e4e7", "#27272a", nome.slice(0, 14).toUpperCase()),
           estoque
         });
         saveState(state);
         e.target.reset();
-        renderAdminStock();
         switchTab("stock");
         showToast("Nova peça cadastrada!");
       };
@@ -353,11 +800,12 @@
     }
 
     function resetDemoData() {
-      if (!confirm("Restaurar os 6 produtos fictícios iniciais?")) return;
+      if (!confirm("Restaurar os 6 produtos e as 3 vendas fictícias iniciais?")) return;
       localStorage.removeItem(CONFIG_LOJA.storageKey);
       state = loadState();
       renderSupplierSelect();
       renderAdminStock();
+      renderSummary();
       showToast("Demo restaurada!");
     }
 
