@@ -299,6 +299,7 @@
     function renderCatalog() {
       const q = document.getElementById("search-input").value.trim().toLowerCase();
       const filtered = state.products.filter(p => {
+        if (p.visivel === false) return false;
         const matchCat = activeCategory === "Todas" || p.categoria === activeCategory;
         const matchText = !q || p.nome.toLowerCase().includes(q) || p.categoria.toLowerCase().includes(q) || p.descricao.toLowerCase().includes(q);
         const matchSize = activeSizes.size === 0 || [...activeSizes].some(sz => (p.estoque[sz] || 0) > 0);
