@@ -117,14 +117,14 @@
         <div>
           <p id="pm-category" class="text-xs font-medium text-zinc-500 uppercase tracking-wider"></p>
           <h2 id="pm-title" class="text-xl font-bold text-zinc-900 mt-0.5"></h2>
-          <p id="pm-price" class="text-lg font-extrabold text-zinc-900 mt-1"></p>
+          <div id="pm-price-box" class="mt-1.5"></div>
         </div>
         <p id="pm-desc" class="text-sm text-zinc-600 leading-relaxed"></p>
 
         <div class="space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold text-zinc-800 uppercase tracking-wide">Escolha o tamanho</span>
-            <button onclick="openSizeGuide()" class="text-xs text-zinc-500 hover:text-zinc-900 underline">Ver medidas</button>
+            <button onclick="openSizeGuide(currentModalProduct?.id)" class="text-xs text-zinc-600 hover:text-zinc-900 font-semibold underline underline-offset-2">Ver medidas</button>
           </div>
           <div id="pm-sizes" class="flex flex-wrap gap-2"></div>
         </div>
@@ -163,9 +163,15 @@
       <div id="cart-items" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
 
       <div id="cart-footer" class="hidden p-4 border-t border-zinc-200 bg-zinc-50 space-y-3">
-        <div class="flex items-center justify-between text-base font-bold">
-          <span>Total estimado</span>
-          <span id="cart-total">R$ 0,00</span>
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-base font-extrabold text-emerald-700">
+            <span>Total no Pix</span>
+            <span id="cart-total-pix">R$ 0,00</span>
+          </div>
+          <div id="cart-total-card-row" class="flex items-center justify-between text-xs text-zinc-500 font-medium">
+            <span>Total no Cartão</span>
+            <span id="cart-total-card">R$ 0,00</span>
+          </div>
         </div>
         <button onclick="checkoutWhatsApp()" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl text-sm flex items-center justify-center gap-2 shadow-sm transition">
           <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 2C6.51 2 2.018 6.492 2.018 12.013c0 1.763.461 3.485 1.337 5.002L1.934 22l5.109-1.34a9.97 9.97 0 004.988 1.334h.004c5.52 0 10.012-4.492 10.012-10.013S17.552 2 12.031 2zm5.822 14.129c-.246.693-1.43 1.326-1.976 1.408-.497.074-1.142.105-1.845-.118-.428-.136-.977-.32-1.676-.622-2.944-1.272-4.867-4.243-5.014-4.439-.147-.196-1.198-1.594-1.198-3.041s.757-2.159 1.026-2.453c.269-.294.588-.368.784-.368.196 0 .392.002.563.01.18.009.423-.069.662.505.246.588.833 2.034.906 2.181.074.147.123.319.025.515-.098.196-.147.319-.294.49-.147.172-.309.383-.441.515-.147.147-.3.307-.129.601.172.294.763 1.258 1.638 2.039 1.126 1.004 2.075 1.315 2.369 1.462.294.147.466.123.638-.074.172-.196.736-.858.932-1.152.196-.294.392-.245.662-.147.269.098 1.716.809 2.01.956.294.147.49.221.563.343.074.123.074.711-.172 1.404z"/></svg>
@@ -175,15 +181,22 @@
     </div>
   </div>
 
-  <!-- MODAL: GUIA DE MEDIDAS -->
+  <!-- MODAL: GUIA DE MEDIDAS DINÂMICO -->
   <div id="size-guide-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="closeOnBackdrop(event, 'size-guide-modal')">
     <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-4 shadow-2xl fade-in">
       <div class="flex items-center justify-between">
-        <h2 class="font-bold text-lg">Guia de Medidas</h2>
+        <div>
+          <h2 class="font-bold text-lg">Guia de Medidas</h2>
+          <p id="sg-subtitle" class="text-xs text-zinc-500"></p>
+        </div>
         <button onclick="closeModal('size-guide-modal')" class="p-1.5 rounded-xl hover:bg-zinc-100">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </button>
       </div>
+
+      <!-- Seletor de modelagem (quando aberto pelo header) -->
+      <div id="sg-tabs" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+
       <div class="bg-zinc-50 rounded-2xl p-3.5 text-xs text-zinc-600 space-y-1.5 border border-zinc-100">
         <p><strong class="text-zinc-900">A — Ombro a ombro:</strong> distância em linha reta de uma costura do ombro até a outra.</p>
         <p><strong class="text-zinc-900">B — Altura:</strong> do ponto mais alto da gola até a barra inferior da peça.</p>
@@ -199,15 +212,10 @@
               <th class="px-3 py-2.5">C (Cintura)</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-zinc-100 text-zinc-700">
-            <tr><td class="px-3 py-2 font-bold">P</td><td class="px-3 py-2">43 cm</td><td class="px-3 py-2">70 cm</td><td class="px-3 py-2">49 cm</td></tr>
-            <tr><td class="px-3 py-2 font-bold">M</td><td class="px-3 py-2">45 cm</td><td class="px-3 py-2">72 cm</td><td class="px-3 py-2">52 cm</td></tr>
-            <tr><td class="px-3 py-2 font-bold">G</td><td class="px-3 py-2">47 cm</td><td class="px-3 py-2">75 cm</td><td class="px-3 py-2">55 cm</td></tr>
-            <tr><td class="px-3 py-2 font-bold">GG</td><td class="px-3 py-2">50 cm</td><td class="px-3 py-2">77 cm</td><td class="px-3 py-2">58 cm</td></tr>
-          </tbody>
+          <tbody id="sg-tbody" class="divide-y divide-zinc-100 text-zinc-700"></tbody>
         </table>
       </div>
-      <p class="text-[11px] text-zinc-400 text-center">Medidas aproximadas. Pode haver variação de até 2 cm.</p>
+      <p class="text-[11px] text-zinc-400 text-center">Medidas aproximadas em centímetros. Pode haver variação de até 2 cm.</p>
     </div>
   </div>
 
@@ -238,7 +246,7 @@
       updateCartUI();
     }
 
-    // Atualiza o catálogo automaticamente se o estoque mudar em outra aba
+    // Atualiza o catálogo automaticamente se o estoque/medidas mudarem em outra aba
     window.addEventListener("storage", (e) => {
       if (e.key === CONFIG_LOJA.storageKey) {
         state = loadState();
@@ -249,7 +257,8 @@
     });
 
     function renderFilters() {
-      const categories = ["Todas", ...new Set(state.products.map(p => p.categoria))];
+      const visibleProducts = state.products.filter(p => p.visivel !== false);
+      const categories = ["Todas", ...new Set(visibleProducts.map(p => p.categoria))];
       const catEl = document.getElementById("category-filters");
       catEl.innerHTML = categories.map(cat => {
         const active = cat === activeCategory;
@@ -301,7 +310,7 @@
       const filtered = state.products.filter(p => {
         if (p.visivel === false) return false;
         const matchCat = activeCategory === "Todas" || p.categoria === activeCategory;
-        const matchText = !q || p.nome.toLowerCase().includes(q) || p.categoria.toLowerCase().includes(q) || p.descricao.toLowerCase().includes(q);
+        const matchText = !q || p.nome.toLowerCase().includes(q) || p.categoria.toLowerCase().includes(q) || (p.descricao || "").toLowerCase().includes(q);
         const matchSize = activeSizes.size === 0 || [...activeSizes].some(sz => (p.estoque[sz] || 0) > 0);
         return matchCat && matchText && matchSize;
       });
@@ -329,6 +338,15 @@
           .map(sz => `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-700">${sz}</span>`)
           .join("");
 
+        const pix = getPixPrice(p);
+        const showPix = hasPixDiscount(p);
+        const priceHtml = showPix
+          ? `<div>
+               <p class="text-sm sm:text-base font-extrabold text-emerald-700 leading-tight">${formatBRL(pix)} <span class="text-[10px] font-bold">no Pix</span></p>
+               <p class="text-[10px] sm:text-[11px] text-zinc-400">ou ${formatBRL(p.preco)} no cartão</p>
+             </div>`
+          : `<p class="text-sm sm:text-base font-extrabold text-zinc-900">${formatBRL(p.preco)}</p>`;
+
         return `
           <article onclick="openProductModal('${p.id}')" class="bg-white rounded-2xl border border-zinc-200/80 overflow-hidden cursor-pointer hover:shadow-md transition flex flex-col group ${isSoldOut ? "opacity-60" : ""}">
             <div class="relative aspect-[4/5] bg-zinc-100 overflow-hidden">
@@ -343,7 +361,7 @@
               </div>
               <div class="space-y-1.5">
                 <div class="flex flex-wrap gap-1">${sizesBadges || `<span class="text-[10px] text-zinc-400">Indisponível</span>`}</div>
-                <p class="text-sm sm:text-base font-extrabold text-zinc-900">${formatBRL(p.preco)}</p>
+                ${priceHtml}
               </div>
             </div>
           </article>
@@ -361,9 +379,18 @@
       document.getElementById("pm-img").src = p.imagem;
       document.getElementById("pm-category").textContent = p.categoria;
       document.getElementById("pm-title").textContent = p.nome;
-      document.getElementById("pm-price").textContent = formatBRL(p.preco);
       document.getElementById("pm-desc").textContent = p.descricao || "Peça selecionada com acabamento premium.";
       document.getElementById("pm-badge").classList.add("hidden");
+
+      const pix = getPixPrice(p);
+      const showPix = hasPixDiscount(p);
+      document.getElementById("pm-price-box").innerHTML = showPix
+        ? `<div class="flex items-baseline gap-2">
+             <span class="text-xl font-extrabold text-emerald-700">${formatBRL(pix)}</span>
+             <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">no Pix</span>
+           </div>
+           <p class="text-xs text-zinc-500 mt-0.5">ou ${formatBRL(p.preco)} no cartão</p>`
+        : `<p class="text-xl font-extrabold text-zinc-900">${formatBRL(p.preco)}</p>`;
 
       renderModalSizes();
       updateModalAddBtn();
@@ -435,7 +462,9 @@
       qtyRow.classList.remove("hidden");
       document.getElementById("pm-qty").textContent = currentModalQty;
       btn.disabled = false;
-      btn.textContent = `Adicionar • ${formatBRL(currentModalProduct.preco * currentModalQty)}`;
+      const unit = getPixPrice(currentModalProduct);
+      const label = hasPixDiscount(currentModalProduct) ? " (Pix)" : "";
+      btn.textContent = `Adicionar • ${formatBRL(unit * currentModalQty)}${label}`;
     }
 
     function addSelectedToCart() {
@@ -473,11 +502,15 @@
         return;
       }
 
-      let total = 0;
+      let totalPix = 0;
+      let totalCard = 0;
       container.innerHTML = cart.map((item, idx) => {
         const p = state.products.find(x => x.id === item.productId);
         if (!p) return "";
-        total += p.preco * item.qty;
+        const subPix = getPixPrice(p) * item.qty;
+        const subCard = (parseFloat(p.preco) || 0) * item.qty;
+        totalPix += subPix;
+        totalCard += subCard;
         return `
           <div class="flex gap-3 p-3 bg-zinc-50 rounded-2xl border border-zinc-100">
             <img src="${p.imagem}" class="w-16 h-20 object-cover rounded-xl bg-zinc-200 shrink-0" />
@@ -487,7 +520,10 @@
                 <p class="text-[11px] text-zinc-500">Tamanho: <strong class="text-zinc-800">${item.size}</strong></p>
               </div>
               <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold text-zinc-900">${formatBRL(p.preco * item.qty)}</span>
+                <div>
+                  <span class="text-xs font-extrabold text-emerald-700">${formatBRL(subPix)}</span>
+                  ${subPix < subCard ? `<span class="block text-[10px] text-zinc-400">Cartão: ${formatBRL(subCard)}</span>` : ""}
+                </div>
                 <div class="flex items-center gap-2 bg-white border border-zinc-200 rounded-lg px-1 py-0.5">
                   <button onclick="updateCartQty(${idx}, -1)" class="w-5 h-5 text-xs font-bold text-zinc-700">−</button>
                   <span class="text-xs font-bold w-4 text-center">${item.qty}</span>
@@ -498,7 +534,9 @@
           </div>`;
       }).join("");
 
-      document.getElementById("cart-total").textContent = formatBRL(total);
+      document.getElementById("cart-total-pix").textContent = formatBRL(totalPix);
+      document.getElementById("cart-total-card").textContent = formatBRL(totalCard);
+      document.getElementById("cart-total-card-row").classList.toggle("hidden", totalPix >= totalCard);
       footer.classList.remove("hidden");
     }
 
@@ -515,23 +553,81 @@
 
     function checkoutWhatsApp() {
       if (cart.length === 0) return;
-      let total = 0;
+      let totalPix = 0;
+      let totalCard = 0;
       const lines = [`Olá! Gostaria de fazer um pedido na *${CONFIG_LOJA.nome}*:\n`];
       cart.forEach(item => {
         const p = state.products.find(x => x.id === item.productId);
         if (!p) return;
-        const sub = p.preco * item.qty;
-        total += sub;
-        lines.push(`• ${item.qty}x ${p.nome} (Tam: ${item.size}) — ${formatBRL(sub)}`);
+        const subPix = getPixPrice(p) * item.qty;
+        const subCard = (parseFloat(p.preco) || 0) * item.qty;
+        totalPix += subPix;
+        totalCard += subCard;
+        lines.push(`• ${item.qty}x ${p.nome} (Tam: ${item.size}) — ${formatBRL(subPix)}`);
       });
-      lines.push(`\n*Total estimado: ${formatBRL(total)}*`);
-      lines.push(`Pode confirmar a disponibilidade e as formas de pagamento?`);
+      lines.push(`\n*Total no Pix: ${formatBRL(totalPix)}*`);
+      if (totalPix < totalCard) {
+        lines.push(`Total no Cartão: ${formatBRL(totalCard)}`);
+      }
+      lines.push(`Pode confirmar a disponibilidade?`);
 
       const url = `https://wa.me/${CONFIG_LOJA.whatsapp}?text=${encodeURIComponent(lines.join("\n"))}`;
       window.open(url, "_blank");
     }
 
-    function openSizeGuide() { document.getElementById("size-guide-modal").classList.remove("hidden"); }
+    // GUIA DE MEDIDAS DINÂMICO (OCULTA FORNECEDOR)
+    function renderSizeGuideTable(guide) {
+      const tbody = document.getElementById("sg-tbody");
+      if (!guide || !guide.medidas) {
+        tbody.innerHTML = `<tr><td colspan="4" class="px-3 py-6 text-center text-zinc-400">Tabela de medidas indisponível.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = CONFIG_LOJA.tamanhosDisponiveis.map(sz => {
+        const row = guide.medidas[sz] || {};
+        const a = row.a ? `${row.a} cm` : "—";
+        const b = row.b ? `${row.b} cm` : "—";
+        const c = row.c ? `${row.c} cm` : "—";
+        return `<tr><td class="px-3 py-2 font-bold">${sz}</td><td class="px-3 py-2">${a}</td><td class="px-3 py-2">${b}</td><td class="px-3 py-2">${c}</td></tr>`;
+      }).join("");
+    }
+
+    function openSizeGuide(productId) {
+      const tabsEl = document.getElementById("sg-tabs");
+      const subEl = document.getElementById("sg-subtitle");
+
+      if (productId) {
+        const p = state.products.find(x => x.id === productId);
+        const guide = getSizeGuideForProduct(state, p);
+        subEl.textContent = p ? `Modelagem: ${p.categoria}` : "";
+        tabsEl.classList.add("hidden");
+        renderSizeGuideTable(guide);
+      } else {
+        const guias = state.guias || [];
+        const uniqueCats = [...new Set(guias.map(g => g.categoria))];
+        if (uniqueCats.length === 0) {
+          subEl.textContent = "Tabela padrão";
+          tabsEl.classList.add("hidden");
+          renderSizeGuideTable(SEED_GUIAS[0]);
+        } else {
+          subEl.textContent = "Selecione a modelagem";
+          tabsEl.classList.remove("hidden");
+          selectSizeGuideCategory(uniqueCats[0], uniqueCats);
+        }
+      }
+      document.getElementById("size-guide-modal").classList.remove("hidden");
+    }
+
+    function selectSizeGuideCategory(cat, allCats) {
+      const cats = allCats || [...new Set((state.guias || []).map(g => g.categoria))];
+      document.getElementById("sg-tabs").innerHTML = cats.map(c => `
+        <button onclick="selectSizeGuideCategory('${c}')" class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition ${
+          c === cat ? "bg-zinc-900 text-white border-zinc-900" : "bg-white text-zinc-600 border-zinc-200"
+        }">${c}</button>
+      `).join("");
+      const guide = (state.guias || []).find(g => g.categoria === cat);
+      renderSizeGuideTable(guide);
+    }
+
     function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
     function closeOnBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
 
