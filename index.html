@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Carregando catálogo...</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .slide-up { animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  </style>
+</head>
+<body class="bg-zinc-50 text-zinc-900 min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-zinc-200">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="brand-logo" class="w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-sm tracking-tight shrink-0 text-white shadow-sm">
+          MM
+        </div>
+        <div class="min-w-0">
+          <h1 id="brand-name" class="font-bold text-base sm:text-lg leading-tight truncate"></h1>
+          <p id="brand-subtitle" class="text-[11px] sm:text-xs text-zinc-500 truncate"></p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openSizeGuide()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-zinc-700 bg-zinc-100 hover:bg-zinc-200 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 6H3M21 12H3M21 18H3M7 6v3M12 6v2M17 6v3"/></svg>
+          Medidas
+        </button>
+
+        <button onclick="openPinModal()" title="Painel Admin" class="p-2.5 rounded-xl text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+        </button>
+
+        <button onclick="toggleCart(true)" class="relative p-2.5 rounded-xl text-white transition shadow-sm flex items-center gap-2" id="cart-btn">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4zM3 6h18M16 10a4 4 0 01-8 0"/></svg>
+          <span id="cart-badge" class="hidden absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center shadow">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-5">
+
+    <!-- BUSCA E FILTROS -->
+    <section class="space-y-3">
+      <div class="relative">
+        <svg class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input id="search-input" type="text" placeholder="Buscar por peça, cor ou modelagem..." oninput="renderCatalog()"
+          class="w-full pl-10 pr-4 py-2.5 bg-white border border-zinc-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/15 focus:border-zinc-400 transition" />
+      </div>
+
+      <!-- Categorias / Modelagens -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="category-filters"></div>
+
+      <!-- Tamanhos (Multi-seleção) + Botão Guia Mobile -->
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="size-filters"></div>
+        <button onclick="openSizeGuide()" class="sm:hidden text-xs font-semibold text-zinc-600 underline underline-offset-2 shrink-0">
+          Guia de medidas
+        </button>
+      </div>
+    </section>
+
+    <!-- CONTADOR / RESET -->
+    <div class="flex items-center justify-between text-xs text-zinc-500">
+      <span id="results-count"></span>
+      <button id="clear-filters-btn" onclick="clearFilters()" class="hidden text-zinc-900 font-medium underline underline-offset-2">
+        Limpar filtros
+      </button>
+    </div>
+
+    <!-- GRID DE PRODUTOS -->
+    <section id="catalog-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"></section>
+
+    <!-- ESTADO VAZIO -->
+    <div id="empty-state" class="hidden text-center py-16 space-y-3">
+      <div class="w-14 h-14 bg-zinc-100 rounded-full flex items-center justify-center mx-auto text-zinc-400">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+      </div>
+      <p class="text-sm font-medium text-zinc-700">Nenhuma peça encontrada com esses filtros.</p>
+      <button onclick="clearFilters()" class="px-4 py-2 bg-zinc-900 text-white text-xs font-semibold rounded-xl">Ver catálogo completo</button>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-zinc-200 bg-white mt-12 py-6 px-4 text-center text-xs text-zinc-500 space-y-1">
+    <p id="footer-brand" class="font-semibold text-zinc-700"></p>
+    <p>Catálogo interativo • Estoque atualizado em tempo real</p>
+  </footer>
+
+  <!-- MODAL: DETALHE DO PRODUTO -->
+  <div id="product-modal" class="hidden fixed inset-0 z-40 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4" onclick="closeOnBackdrop(event, 'product-modal')">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl overflow-hidden max-h-[92vh] flex flex-col slide-up shadow-2xl">
+      <div class="relative aspect-[4/3] bg-zinc-100 shrink-0">
+        <img id="pm-img" src="" alt="" class="w-full h-full object-cover" />
+        <button onclick="closeModal('product-modal')" class="absolute top-3 right-3 w-9 h-9 bg-white/90 hover:bg-white rounded-full flex items-center justify-center shadow text-zinc-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+        <span id="pm-badge" class="hidden absolute bottom-3 left-3 bg-amber-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow"></span>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4">
+        <div>
+          <p id="pm-category" class="text-xs font-medium text-zinc-500 uppercase tracking-wider"></p>
+          <h2 id="pm-title" class="text-xl font-bold text-zinc-900 mt-0.5"></h2>
+          <p id="pm-price" class="text-lg font-extrabold text-zinc-900 mt-1"></p>
+        </div>
+        <p id="pm-desc" class="text-sm text-zinc-600 leading-relaxed"></p>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-zinc-800 uppercase tracking-wide">Escolha o tamanho</span>
+            <button onclick="openSizeGuide()" class="text-xs text-zinc-500 hover:text-zinc-900 underline">Ver medidas</button>
+          </div>
+          <div id="pm-sizes" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div id="pm-qty-row" class="hidden flex items-center justify-between pt-2 border-t border-zinc-100">
+          <span class="text-sm font-medium text-zinc-700">Quantidade</span>
+          <div class="flex items-center gap-3 bg-zinc-100 rounded-xl p-1">
+            <button onclick="changeModalQty(-1)" class="w-8 h-8 rounded-lg bg-white shadow-xs font-bold text-zinc-800 flex items-center justify-center">−</button>
+            <span id="pm-qty" class="w-6 text-center text-sm font-bold">1</span>
+            <button onclick="changeModalQty(1)" class="w-8 h-8 rounded-lg bg-white shadow-xs font-bold text-zinc-800 flex items-center justify-center">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="p-4 border-t border-zinc-100 bg-white">
+        <button id="pm-add-btn" onclick="addSelectedToCart()" disabled
+          class="w-full py-3.5 rounded-2xl font-bold text-sm text-white transition disabled:opacity-40 disabled:cursor-not-allowed shadow-sm">
+          Selecione um tamanho
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRAWER: CARRINHO WHATSAPP -->
+  <div id="cart-drawer" class="hidden fixed inset-0 z-40 bg-black/60 backdrop-blur-xs flex justify-end" onclick="closeOnBackdrop(event, 'cart-drawer')">
+    <div class="bg-white w-full max-w-md h-full flex flex-col shadow-2xl fade-in">
+      <div class="p-4 border-b border-zinc-200 flex items-center justify-between">
+        <div>
+          <h2 class="font-bold text-lg">Sua Sacola</h2>
+          <p id="cart-count-label" class="text-xs text-zinc-500">0 itens</p>
+        </div>
+        <button onclick="toggleCart(false)" class="p-2 rounded-xl hover:bg-zinc-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div id="cart-items" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+
+      <div id="cart-footer" class="hidden p-4 border-t border-zinc-200 bg-zinc-50 space-y-3">
+        <div class="flex items-center justify-between text-base font-bold">
+          <span>Total estimado</span>
+          <span id="cart-total">R$ 0,00</span>
+        </div>
+        <button onclick="checkoutWhatsApp()" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl text-sm flex items-center justify-center gap-2 shadow-sm transition">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 2C6.51 2 2.018 6.492 2.018 12.013c0 1.763.461 3.485 1.337 5.002L1.934 22l5.109-1.34a9.97 9.97 0 004.988 1.334h.004c5.52 0 10.012-4.492 10.012-10.013S17.552 2 12.031 2zm5.822 14.129c-.246.693-1.43 1.326-1.976 1.408-.497.074-1.142.105-1.845-.118-.428-.136-.977-.32-1.676-.622-2.944-1.272-4.867-4.243-5.014-4.439-.147-.196-1.198-1.594-1.198-3.041s.757-2.159 1.026-2.453c.269-.294.588-.368.784-.368.196 0 .392.002.563.01.18.009.423-.069.662.505.246.588.833 2.034.906 2.181.074.147.123.319.025.515-.098.196-.147.319-.294.49-.147.172-.309.383-.441.515-.147.147-.3.307-.129.601.172.294.763 1.258 1.638 2.039 1.126 1.004 2.075 1.315 2.369 1.462.294.147.466.123.638-.074.172-.196.736-.858.932-1.152.196-.294.392-.245.662-.147.269.098 1.716.809 2.01.956.294.147.49.221.563.343.074.123.074.711-.172 1.404z"/></svg>
+          Finalizar pedido no WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GUIA DE MEDIDAS -->
+  <div id="size-guide-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="closeOnBackdrop(event, 'size-guide-modal')">
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-4 shadow-2xl fade-in">
+      <div class="flex items-center justify-between">
+        <h2 class="font-bold text-lg">Guia de Medidas</h2>
+        <button onclick="closeModal('size-guide-modal')" class="p-1.5 rounded-xl hover:bg-zinc-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="bg-zinc-50 rounded-2xl p-3.5 text-xs text-zinc-600 space-y-1.5 border border-zinc-100">
+        <p><strong class="text-zinc-900">A — Ombro a ombro:</strong> distância em linha reta de uma costura do ombro até a outra.</p>
+        <p><strong class="text-zinc-900">B — Altura:</strong> do ponto mais alto da gola até a barra inferior da peça.</p>
+        <p><strong class="text-zinc-900">C — Cintura:</strong> largura frontal na altura da cintura (de uma lateral à outra, peça esticada).</p>
+      </div>
+      <div class="overflow-hidden rounded-2xl border border-zinc-200">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-zinc-100 text-zinc-700 font-semibold">
+            <tr>
+              <th class="px-3 py-2.5">Tam</th>
+              <th class="px-3 py-2.5">A (Ombro)</th>
+              <th class="px-3 py-2.5">B (Altura)</th>
+              <th class="px-3 py-2.5">C (Cintura)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-zinc-100 text-zinc-700">
+            <tr><td class="px-3 py-2 font-bold">P</td><td class="px-3 py-2">43 cm</td><td class="px-3 py-2">70 cm</td><td class="px-3 py-2">49 cm</td></tr>
+            <tr><td class="px-3 py-2 font-bold">M</td><td class="px-3 py-2">45 cm</td><td class="px-3 py-2">72 cm</td><td class="px-3 py-2">52 cm</td></tr>
+            <tr><td class="px-3 py-2 font-bold">G</td><td class="px-3 py-2">47 cm</td><td class="px-3 py-2">75 cm</td><td class="px-3 py-2">55 cm</td></tr>
+            <tr><td class="px-3 py-2 font-bold">GG</td><td class="px-3 py-2">50 cm</td><td class="px-3 py-2">77 cm</td><td class="px-3 py-2">58 cm</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-[11px] text-zinc-400 text-center">Medidas aproximadas. Pode haver variação de até 2 cm.</p>
+    </div>
+  </div>
+
+  <!-- MODAL: PIN ADMIN -->
+  <div id="pin-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="closeOnBackdrop(event, 'pin-modal')">
+    <div class="bg-white w-full max-w-xs rounded-3xl p-6 space-y-4 shadow-2xl text-center fade-in">
+      <div class="w-12 h-12 rounded-2xl bg-zinc-100 text-zinc-800 flex items-center justify-center mx-auto">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+      </div>
+      <div>
+        <h2 class="font-bold text-lg">Acesso Restrito</h2>
+        <p class="text-xs text-zinc-500 mt-0.5">Digite o PIN de gestão da loja</p>
+      </div>
+      <input id="pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••"
+        onkeydown="if(event.key==='Enter') checkPin()"
+        class="w-full text-center text-2xl tracking-[0.5em] font-bold py-3 bg-zinc-50 border border-zinc-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-zinc-900" />
+      <p id="pin-error" class="hidden text-xs text-red-500 font-medium">PIN incorreto.</p>
+      <div class="flex gap-2">
+        <button onclick="closeModal('pin-modal')" class="flex-1 py-2.5 rounded-xl bg-zinc-100 text-zinc-700 text-xs font-semibold">Cancelar</button>
+        <button onclick="checkPin()" class="flex-1 py-2.5 rounded-xl bg-zinc-900 text-white text-xs font-semibold">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PAINEL ADMIN -->
+  <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-zinc-50 w-full sm:max-w-3xl h-[92vh] sm:h-[85vh] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl slide-up">
+      <div class="bg-white p-4 border-b border-zinc-200 flex items-center justify-between">
+        <div>
+          <h2 class="font-bold text-lg">Painel de Gestão (Demo)</h2>
+          <p class="text-xs text-zinc-500">Alterações salvas automaticamente no navegador</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="resetDemoData()" class="px-3 py-1.5 rounded-xl text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 transition">
+            Resetar Demo
+          </button>
+          <button onclick="closeModal('admin-modal')" class="p-2 rounded-xl hover:bg-zinc-100">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Abas Admin -->
+      <div class="bg-white px-4 border-b border-zinc-200 flex gap-4 text-sm font-medium">
+        <button onclick="switchAdminTab('stock')" id="tab-stock" class="py-3 border-b-2 border-zinc-900 text-zinc-900">Estoque Rápido</button>
+        <button onclick="switchAdminTab('new')" id="tab-new" class="py-3 border-b-2 border-transparent text-zinc-500 hover:text-zinc-800">+ Nova Peça</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4">
+        <!-- Aba Estoque -->
+        <div id="admin-tab-stock" class="space-y-3"></div>
+
+        <!-- Aba Nova Peça -->
+        <form id="admin-tab-new" onsubmit="saveNewProduct(event)" class="hidden bg-white p-5 rounded-2xl border border-zinc-200 space-y-4">
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-semibold text-zinc-700">Nome da peça *</label>
+              <input id="np-name" required type="text" placeholder="Ex: Camiseta Oversized Preta" class="mt-1 w-full px-3 py-2 border border-zinc-200 rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-zinc-700">Preço (R$) *</label>
+              <input id="np-price" required type="number" step="0.01" min="0" placeholder="89.90" class="mt-1 w-full px-3 py-2 border border-zinc-200 rounded-xl text-sm" />
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-semibold text-zinc-700">Modelagem / Categoria *</label>
+              <select id="np-category" class="mt-1 w-full px-3 py-2 border border-zinc-200 rounded-xl text-sm bg-white">
+                <option value="Tradicional">Tradicional</option>
+                <option value="Oversized">Oversized</option>
+                <option value="Polo">Polo</option>
+                <option value="Calça">Calça</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-zinc-700">Fornecedor</label>
+              <div class="mt-1 flex gap-1.5">
+                <select id="np-supplier" class="flex-1 px-3 py-2 border border-zinc-200 rounded-xl text-sm bg-white"></select>
+                <button type="button" onclick="addNewSupplier()" title="Cadastrar fornecedor" class="px-3 py-2 bg-zinc-900 text-white rounded-xl text-sm font-bold">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="text-xs font-semibold text-zinc-700">Descrição curta</label>
+            <textarea id="np-desc" rows="2" placeholder="Tecido, caimento, diferenciais..." class="mt-1 w-full px-3 py-2 border border-zinc-200 rounded-xl text-sm"></textarea>
+          </div>
+
+          <div>
+            <label class="text-xs font-semibold text-zinc-700">Foto (URL ou arquivo local)</label>
+            <div class="mt-1 flex flex-col sm:flex-row gap-2">
+              <input id="np-img-url" type="url" placeholder="https://..." class="flex-1 px-3 py-2 border border-zinc-200 rounded-xl text-sm" />
+              <input id="np-img-file" type="file" accept="image/*" class="text-xs file:mr-2 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-zinc-100 file:font-semibold hover:file:bg-zinc-200" />
+            </div>
+          </div>
+
+          <div>
+            <label class="text-xs font-semibold text-zinc-700 block mb-2">Estoque inicial por tamanho</label>
+            <div class="grid grid-cols-4 gap-2">
+              <div><span class="text-[11px] text-zinc-500">P</span><input id="np-stock-P" type="number" min="0" value="2" class="w-full px-2.5 py-1.5 border border-zinc-200 rounded-xl text-sm text-center" /></div>
+              <div><span class="text-[11px] text-zinc-500">M</span><input id="np-stock-M" type="number" min="0" value="3" class="w-full px-2.5 py-1.5 border border-zinc-200 rounded-xl text-sm text-center" /></div>
+              <div><span class="text-[11px] text-zinc-500">G</span><input id="np-stock-G" type="number" min="0" value="2" class="w-full px-2.5 py-1.5 border border-zinc-200 rounded-xl text-sm text-center" /></div>
+              <div><span class="text-[11px] text-zinc-500">GG</span><input id="np-stock-GG" type="number" min="0" value="1" class="w-full px-2.5 py-1.5 border border-zinc-200 rounded-xl text-sm text-center" /></div>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3 bg-zinc-900 hover:bg-zinc-800 text-white font-bold text-sm rounded-2xl transition">
+            Salvar Peça no Catálogo
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-zinc-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg"></div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURAÇÃO WHITE-LABEL DA LOJA (EDITE APENAS AQUI PARA NOVOS CLIENTES)
+    // =========================================================================
+    const CONFIG_LOJA = {
+      nome: "Martins Moda Casual",
+      subtitulo: "Essenciais masculinos • Envio rápido",
+      siglaLogo: "MM",
+      corPrimaria: "#18181b", // zinc-900
+      whatsapp: "5592999999999", // DDI + DDD + Número (somente dígitos)
+      pinAdmin: "1234",
+      tamanhosDisponiveis: ["P", "M", "G", "GG"],
+      storageKey: "martins_demo_v1"
+    };
+
+    // Gerador de imagem SVG minimalista para a demo funcionar 100% offline
+    function makeMockImage(bg, accent, label) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="750" viewBox="0 0 600 750">
+        <rect width="600" height="750" fill="${bg}"/>
+        <path d="M210 190 L260 170 Q300 210 340 170 L390 190 L470 260 L420 330 L385 295 L385 560 L215 560 L215 295 L180 330 L130 260 Z" fill="${accent}" opacity="0.92"/>
+        <text x="300" y="655" font-family="Inter, sans-serif" font-size="22" font-weight="600" fill="${accent}" text-anchor="middle" opacity="0.65">${label}</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    const SEED_PRODUCTS = [
+      {
+        id: "p1",
+        nome: "Camiseta Básica Algodão Pima Preta",
+        categoria: "Tradicional",
+        fornecedor: "Fornecedor Alpha",
+        preco: 89.90,
+        descricao: "Toque macio, gola reforçada e caimento alinhado que não perde a forma após a lavagem.",
+        imagem: makeMockImage("#e4e4e7", "#18181b", "PIMA PRETA"),
+        estoque: { P: 3, M: 5, G: 1, GG: 0 }
+      },
+      {
+        id: "p2",
+        nome: "Camiseta Oversized Off-White",
+        categoria: "Oversized",
+        fornecedor: "Fornecedor Alpha",
+        preco: 109.90,
+        descricao: "Malha pesada de alta gramatura com ombros deslocados e visual urbano limpo.",
+        imagem: makeMockImage("#d6d3d1", "#fafaf9", "OVERSIZED OFF-WHITE"),
+        estoque: { P: 1, M: 4, G: 2, GG: 2 }
+      },
+      {
+        id: "p3",
+        nome: "Polo Piquet Minimalista Verde Militar",
+        categoria: "Polo",
+        fornecedor: "Fornecedor Beta",
+        preco: 129.90,
+        descricao: "Estrutura respirável, botões discretos no mesmo tom e acabamento impecável para o dia a dia.",
+        imagem: makeMockImage("#e5e7eb", "#3f4f3c", "POLO VERDE"),
+        estoque: { P: 0, M: 2, G: 3, GG: 1 }
+      },
+      {
+        id: "p4",
+        nome: "Camiseta Básica Azul Marinho",
+        categoria: "Tradicional",
+        fornecedor: "Fornecedor Alpha",
+        preco: 89.90,
+        descricao: "Modelagem clássica versátil, ideal para usar sozinha ou sob jaquetas e camisas abertas.",
+        imagem: makeMockImage("#e2e8f0", "#1e3a5f", "BÁSICA MARINHO"),
+        estoque: { P: 2, M: 1, G: 4, GG: 2 }
+      },
+      {
+        id: "p5",
+        nome: "Camiseta Oversized Grafite",
+        categoria: "Oversized",
+        fornecedor: "Fornecedor Beta",
+        preco: 109.90,
+        descricao: "Estonagem sutil e caimento amplo confortável. Gola canelada 2,5 cm.",
+        imagem: makeMockImage("#e4e4e7", "#3f3f46", "OVERSIZED GRAFITE"),
+        estoque: { P: 2, M: 0, G: 1, GG: 3 }
+      },
+      {
+        id: "p6",
+        nome: "Calça Sarja Chino Preta",
+        categoria: "Calça",
+        fornecedor: "Fornecedor Beta",
+        preco: 179.90,
+        descricao: "Tecido liso com elastano, corte slim reto e acabamento anti-pilling que segura menos fiapos.",
+        imagem: makeMockImage("#f4f4f5", "#09090b", "SARJA CHINO"),
+        estoque: { P: 1, M: 3, G: 2, GG: 0 }
+      }
+    ];
+
+    const SEED_SUPPLIERS = ["Fornecedor Alpha", "Fornecedor Beta"];
+
+    // ESTADO DA APLICAÇÃO
+    let state = loadState();
+    let cart = [];
+    let activeCategory = "Todas";
+    let activeSizes = new Set(); // Multi-seleção
+    let currentModalProduct = null;
+    let currentModalSize = null;
+    let currentModalQty = 1;
+
+    function loadState() {
+      const saved = localStorage.getItem(CONFIG_LOJA.storageKey);
+      if (saved) {
+        try { return JSON.parse(saved); } catch (e) {}
+      }
+      return {
+        products: JSON.parse(JSON.stringify(SEED_PRODUCTS)),
+        suppliers: [...SEED_SUPPLIERS]
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(CONFIG_LOJA.storageKey, JSON.stringify(state));
+    }
+
+    function formatBRL(val) {
+      return Number(val).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+    }
+
+    // INICIALIZAÇÃO
+    function init() {
+      document.title = CONFIG_LOJA.nome;
+      document.getElementById("brand-logo").textContent = CONFIG_LOJA.siglaLogo;
+      document.getElementById("brand-logo").style.backgroundColor = CONFIG_LOJA.corPrimaria;
+      document.getElementById("brand-name").textContent = CONFIG_LOJA.nome;
+      document.getElementById("brand-subtitle").textContent = CONFIG_LOJA.subtitulo;
+      document.getElementById("footer-brand").textContent = CONFIG_LOJA.nome;
+      document.getElementById("cart-btn").style.backgroundColor = CONFIG_LOJA.corPrimaria;
+      document.getElementById("pm-add-btn").style.backgroundColor = CONFIG_LOJA.corPrimaria;
+
+      renderFilters();
+      renderCatalog();
+      renderSupplierSelect();
+      updateCartUI();
+    }
+
+    // FILTROS
+    function renderFilters() {
+      const categories = ["Todas", ...new Set(state.products.map(p => p.categoria))];
+      const catEl = document.getElementById("category-filters");
+      catEl.innerHTML = categories.map(cat => {
+        const active = cat === activeCategory;
+        return `<button onclick="setCategory('${cat}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition border ${
+          active ? "bg-zinc-900 text-white border-zinc-900" : "bg-white text-zinc-600 border-zinc-200 hover:border-zinc-400"
+        }">${cat}</button>`;
+      }).join("");
+
+      const sizeEl = document.getElementById("size-filters");
+      sizeEl.innerHTML = `<span class="text-xs text-zinc-400 font-medium mr-1">Tam:</span>` +
+        CONFIG_LOJA.tamanhosDisponiveis.map(sz => {
+          const active = activeSizes.has(sz);
+          return `<button onclick="toggleSizeFilter('${sz}')" class="w-9 h-8 rounded-lg text-xs font-bold transition border ${
+            active ? "bg-zinc-900 text-white border-zinc-900" : "bg-white text-zinc-600 border-zinc-200 hover:border-zinc-400"
+          }">${sz}</button>`;
+        }).join("");
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      renderFilters();
+      renderCatalog();
+    }
+
+    function toggleSizeFilter(sz) {
+      if (activeSizes.has(sz)) activeSizes.delete(sz);
+      else activeSizes.add(sz);
+      renderFilters();
+      renderCatalog();
+    }
+
+    function clearFilters() {
+      activeCategory = "Todas";
+      activeSizes.clear();
+      document.getElementById("search-input").value = "";
+      renderFilters();
+      renderCatalog();
+    }
+
+    // CATÁLOGO
+    function getAvailableStock(productId, size) {
+      const p = state.products.find(x => x.id === productId);
+      if (!p) return 0;
+      const inCart = cart.find(i => i.productId === productId && i.size === size)?.qty || 0;
+      return Math.max(0, (p.estoque[size] || 0) - inCart);
+    }
+
+    function renderCatalog() {
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      const filtered = state.products.filter(p => {
+        const matchCat = activeCategory === "Todas" || p.categoria === activeCategory;
+        const matchText = !q || p.nome.toLowerCase().includes(q) || p.categoria.toLowerCase().includes(q) || p.descricao.toLowerCase().includes(q);
+        const matchSize = activeSizes.size === 0 || [...activeSizes].some(sz => (p.estoque[sz] || 0) > 0);
+        return matchCat && matchText && matchSize;
+      });
+
+      const hasFilter = activeCategory !== "Todas" || activeSizes.size > 0 || q.length > 0;
+      document.getElementById("clear-filters-btn").classList.toggle("hidden", !hasFilter);
+      document.getElementById("results-count").textContent = `${filtered.length} ${filtered.length === 1 ? "peça" : "peças"}`;
+
+      const grid = document.getElementById("catalog-grid");
+      const empty = document.getElementById("empty-state");
+
+      if (filtered.length === 0) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      grid.innerHTML = filtered.map(p => {
+        const totalStock = Object.values(p.estoque).reduce((a, b) => a + b, 0);
+        const isLastPiece = totalStock === 1;
+        const isSoldOut = totalStock === 0;
+        const sizesBadges = CONFIG_LOJA.tamanhosDisponiveis
+          .filter(sz => (p.estoque[sz] || 0) > 0)
+          .map(sz => `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-700">${sz}</span>`)
+          .join("");
+
+        return `
+          <article onclick="openProductModal('${p.id}')" class="bg-white rounded-2xl border border-zinc-200/80 overflow-hidden cursor-pointer hover:shadow-md transition flex flex-col group ${isSoldOut ? "opacity-60" : ""}">
+            <div class="relative aspect-[4/5] bg-zinc-100 overflow-hidden">
+              <img src="${p.imagem}" alt="${p.nome}" loading="lazy" class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300" />
+              ${isLastPiece ? `<span class="absolute top-2.5 left-2.5 bg-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-xs">Última peça</span>` : ""}
+              ${isSoldOut ? `<span class="absolute inset-0 bg-white/50 flex items-center justify-center text-xs font-extrabold uppercase tracking-widest text-zinc-900">Esgotado</span>` : ""}
+            </div>
+            <div class="p-3 flex-1 flex flex-col justify-between gap-2">
+              <div>
+                <p class="text-[10px] font-medium text-zinc-400 uppercase tracking-wider">${p.categoria}</p>
+                <h3 class="text-xs sm:text-sm font-semibold text-zinc-900 leading-snug line-clamp-2 mt-0.5">${p.nome}</h3>
+              </div>
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap gap-1">${sizesBadges || `<span class="text-[10px] text-zinc-400">Indisponível</span>`}</div>
+                <p class="text-sm sm:text-base font-extrabold text-zinc-900">${formatBRL(p.preco)}</p>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // MODAL PRODUTO
+    function openProductModal(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      currentModalProduct = p;
+      currentModalSize = null;
+      currentModalQty = 1;
+
+      document.getElementById("pm-img").src = p.imagem;
+      document.getElementById("pm-category").textContent = p.categoria;
+      document.getElementById("pm-title").textContent = p.nome;
+      document.getElementById("pm-price").textContent = formatBRL(p.preco);
+      document.getElementById("pm-desc").textContent = p.descricao || "Peça selecionada com acabamento premium.";
+      document.getElementById("pm-badge").classList.add("hidden");
+
+      renderModalSizes();
+      updateModalAddBtn();
+      document.getElementById("product-modal").classList.remove("hidden");
+    }
+
+    function renderModalSizes() {
+      const p = currentModalProduct;
+      const el = document.getElementById("pm-sizes");
+      el.innerHTML = CONFIG_LOJA.tamanhosDisponiveis.map(sz => {
+        const avail = getAvailableStock(p.id, sz);
+        const selected = currentModalSize === sz;
+        return `
+          <button onclick="selectModalSize('${sz}')" ${avail === 0 ? "disabled" : ""}
+            class="min-w-[48px] px-3 py-2 rounded-xl text-xs font-bold border transition ${
+              selected ? "bg-zinc-900 text-white border-zinc-900" :
+              avail === 0 ? "bg-zinc-50 text-zinc-300 border-zinc-100 line-through cursor-not-allowed" :
+              "bg-white text-zinc-800 border-zinc-200 hover:border-zinc-500"
+            }">
+            ${sz}
+          </button>`;
+      }).join("");
+    }
+
+    function selectModalSize(sz) {
+      currentModalSize = sz;
+      currentModalQty = 1;
+      const avail = getAvailableStock(currentModalProduct.id, sz);
+      const badge = document.getElementById("pm-badge");
+      if (avail === 1) {
+        badge.textContent = `Última peça no tamanho ${sz}!`;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+      renderModalSizes();
+      updateModalAddBtn();
+    }
+
+    function changeModalQty(delta) {
+      if (!currentModalSize) return;
+      const max = getAvailableStock(currentModalProduct.id, currentModalSize);
+      const next = currentModalQty + delta;
+      if (next < 1) return;
+      if (next > max) {
+        showToast("Limite máximo disponível atingido.");
+        return;
+      }
+      currentModalQty = next;
+      updateModalAddBtn();
+    }
+
+    function updateModalAddBtn() {
+      const btn = document.getElementById("pm-add-btn");
+      const qtyRow = document.getElementById("pm-qty-row");
+      if (!currentModalSize) {
+        btn.disabled = true;
+        btn.textContent = "Selecione um tamanho";
+        qtyRow.classList.add("hidden");
+        return;
+      }
+      const avail = getAvailableStock(currentModalProduct.id, currentModalSize);
+      if (avail === 0) {
+        btn.disabled = true;
+        btn.textContent = "Já está no limite da sacola";
+        qtyRow.classList.add("hidden");
+        return;
+      }
+      qtyRow.classList.remove("hidden");
+      document.getElementById("pm-qty").textContent = currentModalQty;
+      btn.disabled = false;
+      btn.textContent = `Adicionar • ${formatBRL(currentModalProduct.preco * currentModalQty)}`;
+    }
+
+    function addSelectedToCart() {
+      if (!currentModalProduct || !currentModalSize) return;
+      const existing = cart.find(i => i.productId === currentModalProduct.id && i.size === currentModalSize);
+      if (existing) existing.qty += currentModalQty;
+      else cart.push({ productId: currentModalProduct.id, size: currentModalSize, qty: currentModalQty });
+
+      closeModal("product-modal");
+      updateCartUI();
+      showToast("Adicionado à sacola!");
+    }
+
+    // CARRINHO
+    function toggleCart(open) {
+      document.getElementById("cart-drawer").classList.toggle("hidden", !open);
+      if (open) updateCartUI();
+    }
+
+    function updateCartUI() {
+      const totalItems = cart.reduce((a, b) => a + b.qty, 0);
+      const badge = document.getElementById("cart-badge");
+      badge.textContent = totalItems;
+      badge.classList.toggle("hidden", totalItems === 0);
+      document.getElementById("cart-count-label").textContent = `${totalItems} ${totalItems === 1 ? "item" : "itens"}`;
+
+      const container = document.getElementById("cart-items");
+      const footer = document.getElementById("cart-footer");
+
+      if (cart.length === 0) {
+        container.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-center text-zinc-400 space-y-2">
+          <svg class="w-10 h-10 opacity-40" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4zM3 6h18"/></svg>
+          <p class="text-sm">Sua sacola está vazia.</p>
+        </div>`;
+        footer.classList.add("hidden");
+        return;
+      }
+
+      let total = 0;
+      container.innerHTML = cart.map((item, idx) => {
+        const p = state.products.find(x => x.id === item.productId);
+        if (!p) return "";
+        total += p.preco * item.qty;
+        return `
+          <div class="flex gap-3 p-3 bg-zinc-50 rounded-2xl border border-zinc-100">
+            <img src="${p.imagem}" class="w-16 h-20 object-cover rounded-xl bg-zinc-200 shrink-0" />
+            <div class="flex-1 min-w-0 flex flex-col justify-between">
+              <div>
+                <h4 class="text-xs font-bold text-zinc-900 truncate">${p.nome}</h4>
+                <p class="text-[11px] text-zinc-500">Tamanho: <strong class="text-zinc-800">${item.size}</strong></p>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-zinc-900">${formatBRL(p.preco * item.qty)}</span>
+                <div class="flex items-center gap-2 bg-white border border-zinc-200 rounded-lg px-1 py-0.5">
+                  <button onclick="updateCartQty(${idx}, -1)" class="w-5 h-5 text-xs font-bold text-zinc-700">−</button>
+                  <span class="text-xs font-bold w-4 text-center">${item.qty}</span>
+                  <button onclick="updateCartQty(${idx}, 1)" class="w-5 h-5 text-xs font-bold text-zinc-700">+</button>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+
+      document.getElementById("cart-total").textContent = formatBRL(total);
+      footer.classList.remove("hidden");
+    }
+
+    function updateCartQty(idx, delta) {
+      const item = cart[idx];
+      const p = state.products.find(x => x.id === item.productId);
+      const max = p ? (p.estoque[item.size] || 0) : 0;
+      const next = item.qty + delta;
+      if (next <= 0) cart.splice(idx, 1);
+      else if (next > max) showToast("Limite de estoque atingido.");
+      else item.qty = next;
+      updateCartUI();
+    }
+
+    function checkoutWhatsApp() {
+      if (cart.length === 0) return;
+      let total = 0;
+      const lines = [`Olá! Gostaria de fazer um pedido na *${CONFIG_LOJA.nome}*:\n`];
+      cart.forEach(item => {
+        const p = state.products.find(x => x.id === item.productId);
+        if (!p) return;
+        const sub = p.preco * item.qty;
+        total += sub;
+        lines.push(`• ${item.qty}x ${p.nome} (Tam: ${item.size}) — ${formatBRL(sub)}`);
+      });
+      lines.push(`\n*Total estimado: ${formatBRL(total)}*`);
+      lines.push(`Pode confirmar a disponibilidade e as formas de pagamento?`);
+
+      const url = `https://wa.me/${CONFIG_LOJA.whatsapp}?text=${encodeURIComponent(lines.join("\n"))}`;
+      window.open(url, "_blank");
+    }
+
+    // ADMIN & PIN
+    function openPinModal() {
+      document.getElementById("pin-input").value = "";
+      document.getElementById("pin-error").classList.add("hidden");
+      document.getElementById("pin-modal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("pin-input").focus(), 100);
+    }
+
+    function checkPin() {
+      const val = document.getElementById("pin-input").value.trim();
+      if (val === CONFIG_LOJA.pinAdmin) {
+        closeModal("pin-modal");
+        renderAdminStock();
+        switchAdminTab("stock");
+        document.getElementById("admin-modal").classList.remove("hidden");
+      } else {
+        document.getElementById("pin-error").classList.remove("hidden");
+      }
+    }
+
+    function switchAdminTab(tab) {
+      const isStock = tab === "stock";
+      document.getElementById("admin-tab-stock").classList.toggle("hidden", !isStock);
+      document.getElementById("admin-tab-new").classList.toggle("hidden", isStock);
+      document.getElementById("tab-stock").className = `py-3 border-b-2 ${isStock ? "border-zinc-900 text-zinc-900" : "border-transparent text-zinc-500"}`;
+      document.getElementById("tab-new").className = `py-3 border-b-2 ${!isStock ? "border-zinc-900 text-zinc-900" : "border-transparent text-zinc-500"}`;
+    }
+
+    function renderAdminStock() {
+      const el = document.getElementById("admin-tab-stock");
+      el.innerHTML = state.products.map(p => `
+        <div class="bg-white p-3.5 rounded-2xl border border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="${p.imagem}" class="w-12 h-14 object-cover rounded-xl bg-zinc-100 shrink-0" />
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-zinc-900 truncate">${p.nome}</p>
+              <p class="text-[11px] text-zinc-500">${p.categoria} • ${formatBRL(p.preco)} • ${p.fornecedor || "Sem fornecedor"}</p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between sm:justify-end gap-2">
+            <div class="flex gap-1.5">
+              ${CONFIG_LOJA.tamanhosDisponiveis.map(sz => `
+                <div class="flex flex-col items-center bg-zinc-50 border border-zinc-200 rounded-xl px-1.5 py-1">
+                  <span class="text-[10px] font-bold text-zinc-500">${sz}</span>
+                  <div class="flex items-center gap-1 mt-0.5">
+                    <button onclick="adminAdjStock('${p.id}','${sz}',-1)" class="w-5 h-5 rounded bg-white border text-xs font-bold leading-none">−</button>
+                    <span class="text-xs font-extrabold w-4 text-center">${p.estoque[sz] || 0}</span>
+                    <button onclick="adminAdjStock('${p.id}','${sz}',1)" class="w-5 h-5 rounded bg-white border text-xs font-bold leading-none">+</button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+            <button onclick="deleteProduct('${p.id}')" title="Remover peça" class="p-2 text-zinc-400 hover:text-red-600 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function adminAdjStock(id, sz, delta) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      p.estoque[sz] = Math.max(0, (p.estoque[sz] || 0) + delta);
+      saveState();
+      renderAdminStock();
+      renderCatalog();
+    }
+
+    function deleteProduct(id) {
+      if (!confirm("Remover esta peça do catálogo?")) return;
+      state.products = state.products.filter(x => x.id !== id);
+      cart = cart.filter(i => i.productId !== id);
+      saveState();
+      renderAdminStock();
+      renderFilters();
+      renderCatalog();
+      updateCartUI();
+      showToast("Peça removida.");
+    }
+
+    function renderSupplierSelect() {
+      const sel = document.getElementById("np-supplier");
+      sel.innerHTML = state.suppliers.map(s => `<option value="${s}">${s}</option>`).join("");
+    }
+
+    function addNewSupplier() {
+      const name = prompt("Nome do novo fornecedor:");
+      if (!name || !name.trim()) return;
+      const clean = name.trim();
+      if (!state.suppliers.includes(clean)) {
+        state.suppliers.push(clean);
+        saveState();
+        renderSupplierSelect();
+      }
+      document.getElementById("np-supplier").value = clean;
+    }
+
+    function saveNewProduct(e) {
+      e.preventDefault();
+      const nome = document.getElementById("np-name").value.trim();
+      const preco = parseFloat(document.getElementById("np-price").value);
+      const categoria = document.getElementById("np-category").value;
+      const fornecedor = document.getElementById("np-supplier").value;
+      const descricao = document.getElementById("np-desc").value.trim();
+      const urlInput = document.getElementById("np-img-url").value.trim();
+      const fileInput = document.getElementById("np-img-file").files[0];
+
+      const estoque = {};
+      CONFIG_LOJA.tamanhosDisponiveis.forEach(sz => {
+        estoque[sz] = Math.max(0, parseInt(document.getElementById(`np-stock-${sz}`).value) || 0);
+      });
+
+      const finalize = (imagem) => {
+        state.products.unshift({
+          id: "p" + Date.now(),
+          nome, preco, categoria, fornecedor, descricao,
+          imagem: imagem || makeMockImage("#e4e4e7", "#27272a", nome.slice(0, 14).toUpperCase()),
+          estoque
+        });
+        saveState();
+        e.target.reset();
+        renderFilters();
+        renderCatalog();
+        renderAdminStock();
+        switchAdminTab("stock");
+        showToast("Nova peça cadastrada!");
+      };
+
+      if (fileInput) {
+        const reader = new FileReader();
+        reader.onload = () => finalize(reader.result);
+        reader.readAsDataURL(fileInput);
+      } else {
+        finalize(urlInput);
+      }
+    }
+
+    function resetDemoData() {
+      if (!confirm("Restaurar os 6 produtos fictícios iniciais?")) return;
+      localStorage.removeItem(CONFIG_LOJA.storageKey);
+      state = loadState();
+      cart = [];
+      renderFilters();
+      renderCatalog();
+      renderSupplierSelect();
+      renderAdminStock();
+      updateCartUI();
+      showToast("Demo restaurada!");
+    }
+
+    // UTILITÁRIOS DE MODAL
+    function openSizeGuide() { document.getElementById("size-guide-modal").classList.remove("hidden"); }
+    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+    function closeOnBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
+
+    init();
+  </script>
+</body>
+</html>
